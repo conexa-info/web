@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, Instagram, MessageCircle, Music2 } from "lucide-react";
+import { ArrowLeft, Instagram, MessageCircle, Music2, Twitch } from "lucide-react";
 import { Bars } from "@/components/site/Bars";
 import { FeaturedVideos } from "@/components/site/FeaturedVideos";
 import { Reveal, useInView, useScrollProgress } from "@/components/site/Motion";
@@ -79,7 +79,7 @@ function Profile() {
   const { slug } = Route.useParams();
   const t = getTalent(slug);
   if (!t) throw notFound();
-  const first = t.name.split(" ")[0];
+  const first = t.shortName ?? t.name.split(" ")[0];
   const k = t.keyStats;
 
   return (
@@ -143,6 +143,8 @@ function Profile() {
                   >
                     {s.platform === "Instagram" ? (
                       <Instagram className="h-4 w-4" />
+                    ) : s.platform === "Twitch" ? (
+                      <Twitch className="h-4 w-4" />
                     ) : (
                       <Music2 className="h-4 w-4" />
                     )}{" "}
@@ -203,6 +205,7 @@ function Profile() {
               <Reveal key={m.label.es} delay={i * 90}>
                 <div className="h-full rounded-3xl border border-ink-foreground/15 p-6">
                   <p className="font-display text-4xl font-extrabold text-gradient">
+                    {m.prefix ?? ""}
                     {formatMetric(m.value, lang, m.format)}
                   </p>
                   <p className="mt-1 text-sm opacity-80">{m.label[lang]}</p>
@@ -274,6 +277,7 @@ function Profile() {
                       className="min-w-0 rounded-lg border bg-card p-5 shadow-card"
                     >
                       <p className="font-display text-3xl font-extrabold">
+                        {m.prefix ?? ""}
                         {formatMetric(m.value, lang, m.format)}
                       </p>
                       <p className="mt-1 font-semibold">{m.label[lang]}</p>
@@ -422,7 +426,8 @@ function Profile() {
                       {s.k[lang]}
                     </p>
                     <p className="mt-2 font-display text-5xl font-extrabold text-gradient">
-                      {formatMetric(s.v, lang)}
+                      {s.prefix ?? ""}
+                      {formatMetric(s.v, lang, s.format)}
                     </p>
                     <p className="mt-2 text-sm opacity-80">{s.d[lang]}</p>
                   </div>
@@ -459,7 +464,9 @@ function Profile() {
             </div>
           </div>
         </Reveal>
-        <p className="mt-6 text-sm text-muted-foreground">{p.dataNote}</p>
+        <p className="mt-6 text-sm text-muted-foreground">
+          {t.reportedDec2026 ? p.dataNoteDec2026 : p.dataNote}
+        </p>
         {t.pendingReview && (
           <div className="mt-8">
             <Pending label={p.pending} items={t.pendingReview.map((x) => x[lang])} />

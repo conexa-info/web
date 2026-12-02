@@ -9,6 +9,7 @@ export function FeaturedVideos({ talent, lang }: { talent: Talent; lang: Lang })
   const p = DICT[lang].profile;
   const [active, setActive] = useState<string | null>(null);
   const videos = talent.videos ?? [];
+  if (videos.length === 0 && talent.hideEmptyVideos) return null;
 
   return (
     <Section id="featured-videos">

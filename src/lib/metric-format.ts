@@ -1,7 +1,11 @@
 import type { Lang } from "./i18n";
 
-export function formatMetric(value: string | number, lang: Lang, format?: "percent") {
+export type MetricFormat = "percent" | "compact";
+
+/** "compact" keeps one decimal at any scale: 135600 → "135,6K" (es) / "135.6K" (en). */
+export function formatMetric(value: string | number, lang: Lang, format?: MetricFormat) {
   if (typeof value === "string") return value;
+  if (format === "compact") return formatCompact(value, lang, 1);
   const formatted = value.toLocaleString(lang === "es" ? "es-AR" : "en-US", {
     minimumFractionDigits: format === "percent" ? 1 : 0,
     maximumFractionDigits: format === "percent" ? 1 : 0,
@@ -10,12 +14,12 @@ export function formatMetric(value: string | number, lang: Lang, format?: "perce
 }
 
 /** Short form for cards and hero: 1590000 → "1,6M" (es) / "1.6M" (en), 460000 → "460K". */
-export function formatCompact(value: number, lang: Lang) {
+export function formatCompact(value: number, lang: Lang, decimals?: number) {
   const [div, suffix] = value >= 1e6 ? [1e6, "M"] : value >= 1e3 ? [1e3, "K"] : [1, ""];
   const n = value / div;
   return (
     n.toLocaleString(lang === "es" ? "es-AR" : "en-US", {
-      maximumFractionDigits: n < 100 && div > 1 ? 1 : 0,
+      maximumFractionDigits: decimals ?? (n < 100 && div > 1 ? 1 : 0),
     }) + suffix
   );
 }
