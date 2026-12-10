@@ -1,11 +1,12 @@
 import type { Lang } from "./i18n";
 
-export type MetricFormat = "percent" | "compact";
+export type MetricFormat = "percent" | "compact" | "compact2";
 
-/** "compact" keeps one decimal at any scale: 135600 → "135,6K" (es) / "135.6K" (en). */
+/** "compact" keeps one decimal at any scale: 135600 → "135,6K" (es) / "135.6K" (en). "compact2" keeps two. */
 export function formatMetric(value: string | number, lang: Lang, format?: MetricFormat) {
   if (typeof value === "string") return value;
   if (format === "compact") return formatCompact(value, lang, 1);
+  if (format === "compact2") return formatCompact(value, lang, 2);
   const formatted = value.toLocaleString(lang === "es" ? "es-AR" : "en-US", {
     minimumFractionDigits: format === "percent" ? 1 : 0,
     maximumFractionDigits: format === "percent" ? 1 : 0,

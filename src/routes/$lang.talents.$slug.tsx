@@ -8,6 +8,7 @@ import { btn, Pending, Section } from "@/components/site/ui";
 import { getTalent, type Talent } from "@/data/talents";
 import { CONTACT, whatsappLink } from "@/data/site";
 import { DICT, isLang, pageHead, useLang, type Lang } from "@/lib/i18n";
+import { getCardStats } from "@/lib/card-stats";
 import { formatCompact, formatMetric } from "@/lib/metric-format";
 
 // One template for every creator, modelled on Lua's profile: each block renders
@@ -80,7 +81,7 @@ function Profile() {
   const t = getTalent(slug);
   if (!t) throw notFound();
   const first = t.shortName ?? t.name.split(" ")[0];
-  const k = t.keyStats;
+  const cardStats = getCardStats(t, lang);
 
   return (
     <>
@@ -101,37 +102,36 @@ function Profile() {
                 <p className="font-display text-2xl font-bold text-primary">{t.greeting[lang]}</p>
               )}
               <h1 className="mt-2 text-5xl font-extrabold leading-none md:text-7xl">{t.name}</h1>
-              <p className="mt-2 text-lg text-muted-foreground">
-                {t.handle}
-                {t.location ? ` · ${t.location[lang]}` : ""}
-              </p>
-              <ul className="mt-5 flex flex-wrap gap-2">
-                {t.categories.map((c) => (
-                  <li
-                    key={c.es}
-                    className="rounded-full border bg-card px-3 py-1.5 text-sm font-semibold"
-                  >
-                    {c[lang]}
-                  </li>
-                ))}
-              </ul>
+              {(t.handle || t.location) && (
+                <p className="mt-2 text-lg text-muted-foreground">
+                  {[t.handle, t.location?.[lang]].filter(Boolean).join(" · ")}
+                </p>
+              )}
+              {t.categories.length > 0 && (
+                <ul className="mt-5 flex flex-wrap gap-2">
+                  {t.categories.map((c) => (
+                    <li
+                      key={c.es}
+                      className="rounded-full border bg-card px-3 py-1.5 text-sm font-semibold"
+                    >
+                      {c[lang]}
+                    </li>
+                  ))}
+                </ul>
+              )}
               <p className="mt-6 text-xl leading-relaxed">{t.intro[lang]}</p>
-              <dl className="mt-6 grid max-w-md grid-cols-2 gap-4 border-t pt-5">
-                <div className="flex flex-col-reverse justify-end">
-                  <dt className="mt-1 text-sm text-muted-foreground">{d.talents.cardFollowers}</dt>
-                  <dd className="font-display text-4xl md:text-5xl">
-                    {k.followersPrefix ?? ""}
-                    {formatCompact(k.followers, lang)}
-                  </dd>
-                </div>
-                <div className="flex flex-col-reverse justify-end">
-                  <dt className="mt-1 text-sm text-muted-foreground">{d.talents.cardViews}</dt>
-                  <dd className="font-display text-4xl text-neon md:text-5xl">
-                    {k.viewsApprox ? "≈" : ""}
-                    {formatCompact(k.monthlyViews, lang)}
-                  </dd>
-                </div>
-              </dl>
+              {cardStats.length > 0 && (
+                <dl className="mt-6 grid max-w-md grid-cols-2 gap-4 border-t pt-5">
+                  {cardStats.map((s, i) => (
+                    <div key={s.label} className="flex flex-col-reverse justify-end">
+                      <dt className="mt-1 text-sm text-muted-foreground">{s.label}</dt>
+                      <dd className={`font-display text-4xl md:text-5xl ${i ? "text-neon" : ""}`}>
+                        {s.value}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
               <div className="mt-6 flex flex-wrap gap-2">
                 {t.socials.map((s) => (
                   <a
@@ -357,6 +357,33 @@ function Profile() {
               </Reveal>
             )}
           </div>
+          {t.extraAudiences?.map((a) => (
+            <div key={a.title.es} className="mt-10">
+              <h3 className="text-2xl font-bold">{a.title[lang]}</h3>
+              <p className="mt-2 text-sm text-muted-foreground">{a.note[lang]}</p>
+              <div className="mt-5 grid gap-6 lg:grid-cols-3">
+                {[
+                  { title: p.ages, items: a.age },
+                  { title: p.gender, items: a.gender, max: 100 },
+                  { title: p.countries, items: a.countries },
+                ].map((b) => (
+                  <Reveal key={b.title} className="rounded-3xl bg-card p-6 shadow-card">
+                    <h4 className="mb-5 font-bold">{b.title}</h4>
+                    <Bars
+                      lang={lang}
+                      decimals={t.audienceDecimals}
+                      {...(b.max ? { max: b.max } : {})}
+                      items={b.items.map((i) => ({
+                        label: i.label[lang],
+                        value: i.value,
+                        ...(i.flag ? { prefix: i.flag } : {}),
+                      }))}
+                    />
+                  </Reveal>
+                ))}
+              </div>
+            </div>
+          ))}
           {t.languages && (
             <Reveal className="mt-8 max-w-xl">
               <h3 className="mb-5 font-bold">{p.languages}</h3>

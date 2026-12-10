@@ -24,11 +24,13 @@ describe("Creator data boundaries", () => {
 });
 
 describe("Talent cards and FAQ", () => {
-  it("gives every talent the followers and monthly views shown on cards", async () => {
+  it("keeps the card figures positive whenever a talent reports them", async () => {
     const { TALENTS } = await import("@/data/talents");
     for (const t of TALENTS) {
-      expect(t.keyStats.followers, t.slug).toBeGreaterThan(0);
-      expect(t.keyStats.monthlyViews, t.slug).toBeGreaterThan(0);
+      if (t.keyStats.followers !== undefined)
+        expect(t.keyStats.followers, t.slug).toBeGreaterThan(0);
+      if (t.keyStats.monthlyViews !== undefined)
+        expect(t.keyStats.monthlyViews, t.slug).toBeGreaterThan(0);
     }
   });
 

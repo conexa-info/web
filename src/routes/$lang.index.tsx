@@ -6,13 +6,15 @@ import { Faq, faqJsonLd } from "@/components/site/Faq";
 import { TalentGrid } from "@/components/site/TalentCard";
 import { HowSteps, ValueSection, WinWin } from "@/components/site/Sections";
 import { btn, Section } from "@/components/site/ui";
-import { TALENTS } from "@/data/talents";
+import { TALENTS, TALENTS_BY_FOLLOWERS } from "@/data/talents";
 import { CONTACT, SOCIALS } from "@/data/site";
 import { isLang, pageHead, useLang, useT } from "@/lib/i18n";
 import { floorForDisplay, formatCompact } from "@/lib/metric-format";
 
-const totalFollowers = floorForDisplay(TALENTS.reduce((n, t) => n + t.keyStats.followers, 0));
-const totalViews = floorForDisplay(TALENTS.reduce((n, t) => n + t.keyStats.monthlyViews, 0));
+const totalFollowers = floorForDisplay(
+  TALENTS.reduce((n, t) => n + (t.keyStats.followers ?? 0), 0),
+);
+const totalViews = floorForDisplay(TALENTS.reduce((n, t) => n + (t.keyStats.monthlyViews ?? 0), 0));
 
 export const Route = createFileRoute("/$lang/")({
   head: ({ params }) => ({
@@ -138,7 +140,7 @@ function Home() {
             {t.home.allTalents}
           </Link>
         </div>
-        <TalentGrid talents={TALENTS} lang={lang} />
+        <TalentGrid talents={TALENTS_BY_FOLLOWERS} lang={lang} />
       </Section>
 
       <HowSteps lang={lang} />

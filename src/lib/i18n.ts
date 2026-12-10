@@ -10,6 +10,7 @@ const es = {
     brands: "Para marcas",
     creators: "Para creadores",
     talents: "Talentos",
+    allTalents: "Ver todos",
     about: "Nosotros",
     how: "Cómo trabajamos",
     contact: "Contacto",
@@ -145,6 +146,7 @@ const es = {
     statsNote:
       "Datos informados para los períodos indicados. No son métricas en tiempo real ni garantizan resultados de campaña.",
     audience: "Perfil de audiencia",
+    ages: "Rango etario",
     gender: "Distribución por género",
     countries: "Principales países",
     countriesNote: "",
@@ -486,6 +488,7 @@ const en: Dict = {
     brands: "For brands",
     creators: "For creators",
     talents: "Talent",
+    allTalents: "View all",
     about: "About",
     how: "How we work",
     contact: "Contact",
@@ -621,6 +624,7 @@ const en: Dict = {
     statsNote:
       "Data reported for the periods shown. These are not real-time metrics and do not guarantee campaign results.",
     audience: "Audience profile",
+    ages: "Age range",
     gender: "Gender split",
     countries: "Top countries",
     countriesNote: "",

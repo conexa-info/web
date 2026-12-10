@@ -1,6 +1,6 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { ChevronDown, Instagram, Linkedin, Menu, X } from "lucide-react";
-import { TALENTS } from "@/data/talents";
+import { ArrowRight, ChevronDown, Instagram, Linkedin, Menu, X } from "lucide-react";
+import { TALENTS_BY_SECTION } from "@/data/talents";
 import { useState } from "react";
 import { CONTACT, SOCIALS, whatsappLink } from "@/data/site";
 import { DICT, type Lang } from "@/lib/i18n";
@@ -66,6 +66,8 @@ export function LangSwitch({ lang }: { lang: Lang }) {
 export function SiteHeader({ lang }: { lang: Lang }) {
   const t = DICT[lang].nav;
   const [open, setOpen] = useState(false);
+  const [talentsOpen, setTalentsOpen] = useState(false);
+  const onTalents = useLocation().pathname.startsWith(`/${lang}/talents`);
   return (
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/85 backdrop-blur-lg">
       <a
@@ -91,23 +93,38 @@ export function SiteHeader({ lang }: { lang: Lang }) {
                   {t[k]}{" "}
                   <ChevronDown className="h-3.5 w-3.5 transition-transform group-hover:rotate-180" />
                 </Link>
-                <div className="invisible absolute left-1/2 top-full w-64 -translate-x-1/2 pt-3 opacity-0 transition-all group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
-                  <ul className="border border-border bg-background p-2 shadow-2xl">
-                    {TALENTS.map((tal, i) => (
-                      <li key={tal.slug}>
-                        <Link
-                          to="/$lang/talents/$slug"
-                          params={{ lang, slug: tal.slug }}
-                          className="flex items-baseline gap-3 px-3 py-2.5 font-display text-xl uppercase transition-colors hover:bg-primary hover:text-primary-foreground"
-                        >
-                          <span className="font-sans text-[10px] font-bold opacity-60">
-                            {String(i + 1).padStart(2, "0")}
-                          </span>
-                          {tal.name}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
+                <div className="invisible absolute left-1/2 top-full w-[44rem] -translate-x-1/2 pt-3 opacity-0 transition-all group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                  <div className="max-h-[calc(100dvh-6rem)] overflow-y-auto border border-border bg-background p-5 shadow-2xl">
+                    <div className="mb-4 columns-3 gap-5">
+                      {TALENTS_BY_SECTION.map((sec) => (
+                        <div key={sec.id} className="mb-5 break-inside-avoid">
+                          <p className="px-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-primary">
+                            {sec.label[lang]}
+                          </p>
+                          <ul>
+                            {sec.talents.map((tal) => (
+                              <li key={tal.slug}>
+                                <Link
+                                  to="/$lang/talents/$slug"
+                                  params={{ lang, slug: tal.slug }}
+                                  className="block px-2 py-1.5 font-display text-lg uppercase leading-tight transition-colors hover:bg-primary hover:text-primary-foreground"
+                                >
+                                  {tal.name}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      ))}
+                    </div>
+                    <Link
+                      to="/$lang/talents"
+                      params={{ lang }}
+                      className="flex items-center justify-between border-t px-2 pt-4 font-bold transition-colors hover:text-primary"
+                    >
+                      {t.allTalents} <ArrowRight className="h-4 w-4" aria-hidden />
+                    </Link>
+                  </div>
                 </div>
               </div>
             ) : (
@@ -138,7 +155,10 @@ export function SiteHeader({ lang }: { lang: Lang }) {
             aria-expanded={open}
             aria-controls="mobile-nav"
             aria-label={open ? t.close : t.menu}
-            onClick={() => setOpen(!open)}
+            onClick={() => {
+              setOpen(!open);
+              setTalentsOpen(false);
+            }}
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </Button>
@@ -147,38 +167,70 @@ export function SiteHeader({ lang }: { lang: Lang }) {
       {open && (
         <nav
           id="mobile-nav"
-          className="border-t bg-background px-5 pb-6 pt-2 lg:hidden"
+          className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t bg-background px-5 pb-6 pt-2 lg:hidden"
           aria-label="Móvil"
         >
-          {NAV.map(([k, to]) => (
-            <Link
-              key={k}
-              to={to}
-              params={{ lang }}
-              onClick={() => setOpen(false)}
-              className="block border-b py-4 font-display text-xl font-bold"
-              activeOptions={{ exact: true }}
-              activeProps={{ className: "text-primary" }}
-            >
-              {t[k]}
-            </Link>
-          ))}
-          <p className="mt-5 text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
-            {t.talents}
-          </p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {TALENTS.map((tal) => (
+          {NAV.map(([k, to]) =>
+            k === "talents" ? (
+              <div key={k} className="border-b">
+                <button
+                  type="button"
+                  aria-expanded={talentsOpen}
+                  aria-controls="mobile-talents"
+                  onClick={() => setTalentsOpen(!talentsOpen)}
+                  className={`flex w-full items-center justify-between py-4 font-display text-xl font-bold ${onTalents ? "text-primary" : ""}`}
+                >
+                  {t[k]}
+                  <ChevronDown
+                    className={`h-5 w-5 transition-transform ${talentsOpen ? "rotate-180" : ""}`}
+                    aria-hidden
+                  />
+                </button>
+                {talentsOpen && (
+                  <div id="mobile-talents" className="pb-5">
+                    {TALENTS_BY_SECTION.map((sec) => (
+                      <div key={sec.id} className="mb-4">
+                        <p className="text-xs font-bold text-primary">{sec.label[lang]}</p>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {sec.talents.map((tal) => (
+                            <Link
+                              key={tal.slug}
+                              to="/$lang/talents/$slug"
+                              params={{ lang, slug: tal.slug }}
+                              onClick={() => setOpen(false)}
+                              className="rounded-full border px-3 py-1.5 text-sm font-bold"
+                            >
+                              {tal.name}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                    <Link
+                      to="/$lang/talents"
+                      params={{ lang }}
+                      onClick={() => setOpen(false)}
+                      className="mt-5 flex items-center justify-between border-t pt-4 font-bold"
+                    >
+                      {t.allTalents} <ArrowRight className="h-4 w-4" aria-hidden />
+                    </Link>
+                  </div>
+                )}
+              </div>
+            ) : (
               <Link
-                key={tal.slug}
-                to="/$lang/talents/$slug"
-                params={{ lang, slug: tal.slug }}
+                key={k}
+                to={to}
+                params={{ lang }}
                 onClick={() => setOpen(false)}
-                className="rounded-full border px-3 py-1.5 text-sm font-bold"
+                className="block border-b py-4 font-display text-xl font-bold"
+                activeOptions={{ exact: true }}
+                activeProps={{ className: "text-primary" }}
               >
-                {tal.name}
+                {t[k]}
               </Link>
-            ))}
-          </div>
+            ),
+          )}
           <Link
             to="/$lang/contact"
             params={{ lang }}

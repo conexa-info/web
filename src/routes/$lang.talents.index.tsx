@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { TalentGrid } from "@/components/site/TalentCard";
 import { Section } from "@/components/site/ui";
-import { TALENTS } from "@/data/talents";
+import { TALENTS, TALENTS_BY_FOLLOWERS } from "@/data/talents";
 import { pageHead, useLang, useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/$lang/talents/")({
@@ -27,7 +27,7 @@ function Talents() {
       <p className="mt-6 max-w-xl font-serif text-2xl italic text-muted-foreground">{t.body}</p>
       <p className="mt-4 max-w-xl text-lg text-primary">{t.international}</p>
       <div className="mt-10">
-        <TalentGrid talents={TALENTS} lang={lang} />
+        <TalentGrid talents={TALENTS_BY_FOLLOWERS} lang={lang} />
       </div>
     </Section>
   );

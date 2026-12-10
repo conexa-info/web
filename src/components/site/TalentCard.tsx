@@ -1,13 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, ImageIcon } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import type { Talent } from "@/data/talents";
 import { DICT, type Lang } from "@/lib/i18n";
-import { formatCompact } from "@/lib/metric-format";
+import { getCardStats } from "@/lib/card-stats";
 import { useInView } from "./Motion";
 
 export function TalentPhoto({
   talent,
-  lang,
   className = "",
   eager = false,
 }: {
@@ -26,13 +25,16 @@ export function TalentPhoto({
         className={`h-full w-full object-cover ${className}`}
       />
     );
+  // Typographic cover while there is no real photo: the name only, no "pending" label.
   return (
     <div
-      className={`flex h-full w-full flex-col items-center justify-center gap-2 grain border border-dashed border-primary/40 bg-soft text-center text-sm text-primary ${className}`}
+      role="img"
+      aria-label={talent.name}
+      className={`grain flex h-full w-full items-center justify-center bg-gradient-brand p-6 text-center text-primary-foreground ${className}`}
     >
-      <ImageIcon className="h-8 w-8" aria-hidden />
-      <span className="font-semibold">{DICT[lang].talents.photoPending}</span>
-      <span className="font-display text-3xl uppercase">{talent.name}</span>
+      <span className="font-display text-4xl uppercase leading-none md:text-6xl">
+        {talent.name}
+      </span>
     </div>
   );
 }
@@ -48,7 +50,7 @@ export function TalentCard({
 }) {
   const t = DICT[lang].talents;
   const { ref, inView } = useInView<HTMLAnchorElement>(0.15);
-  const k = talent.keyStats;
+  const stats = getCardStats(talent, lang);
   return (
     <Link
       ref={ref}
@@ -74,42 +76,53 @@ export function TalentCard({
         </span>
         <div className="absolute inset-x-0 bottom-0 p-3 md:p-6">
           <h3 className="text-2xl leading-none md:text-4xl">{talent.name}</h3>
-          <p className="mt-1 truncate text-xs text-muted-foreground md:text-sm">{talent.handle}</p>
+          {talent.handle && (
+            <p className="mt-1 truncate text-xs text-muted-foreground md:text-sm">
+              {talent.handle}
+            </p>
+          )}
         </div>
       </div>
-      <dl className="grid grid-cols-2 divide-x border-t">
-        <div className="flex min-w-0 flex-col justify-between gap-1 p-3 md:p-5">
-          <dt className="text-xs text-muted-foreground md:text-sm">{t.cardFollowers}</dt>
-          <dd className="font-display text-xl text-foreground md:text-3xl">
-            {k.followersPrefix ?? ""}
-            {formatCompact(k.followers, lang)}
-          </dd>
-        </div>
-        <div className="flex min-w-0 flex-col justify-between gap-1 p-3 md:p-5">
-          <dt className="text-xs text-muted-foreground md:text-sm">{t.cardViews}</dt>
-          <dd className="font-display text-xl text-primary md:text-3xl">
-            {k.viewsApprox ? "≈" : ""}
-            {formatCompact(k.monthlyViews, lang)}
-          </dd>
-        </div>
-      </dl>
-      <ul className="hidden flex-wrap gap-1.5 border-t px-5 py-4 md:flex" aria-label={t.categories}>
-        {talent.categories.slice(0, 3).map((c) => (
-          <li
-            key={c.es}
-            className="rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold text-secondary-foreground"
-          >
-            {c[lang]}
-          </li>
-        ))}
-      </ul>
+      {stats.length > 0 && (
+        <dl className="grid grid-cols-2 divide-x border-t">
+          {stats.map((s, i) => (
+            <div key={s.label} className="flex min-w-0 flex-col justify-between gap-1 p-3 md:p-5">
+              <dt className="text-xs text-muted-foreground md:text-sm">{s.label}</dt>
+              <dd
+                className={`font-display text-xl md:text-3xl ${i ? "text-primary" : "text-foreground"}`}
+              >
+                {s.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {talent.categories.length > 0 && (
+        <ul
+          className="hidden flex-wrap gap-1.5 border-t px-5 py-4 md:flex"
+          aria-label={t.categories}
+        >
+          {talent.categories.slice(0, 3).map((c) => (
+            <li
+              key={c.es}
+              className="rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold text-secondary-foreground"
+            >
+              {c[lang]}
+            </li>
+          ))}
+        </ul>
+      )}
     </Link>
   );
 }
 
 /** Three columns on desktop, two on phones. */
 export function TalentGrid({ talents, lang }: { talents: Talent[]; lang: Lang }) {
-  const approx = talents.some((t) => t.keyStats.viewsApprox || t.keyStats.followersPrefix);
+  const approx = talents.some((t) =>
+    t.cardStats
+      ? t.cardStats.some((m) => m.prefix)
+      : t.keyStats.viewsApprox || t.keyStats.followersPrefix,
+  );
   return (
     <>
       <div className="grid grid-cols-2 gap-3 md:gap-6 lg:grid-cols-3">
