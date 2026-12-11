@@ -12,7 +12,7 @@ import retornadosImg from "@/assets/retornados.webp";
 import repegadosImg from "@/assets/repegados.webp";
 import patitoImg from "@/assets/patito-bernardi.webp";
 import ludmilaImg from "@/assets/ludmila-garcia.webp";
-import kevinImg from "@/assets/kevin-rap.webp";
+import kevinImg from "@/assets/kevin-rapp.webp";
 import valentinoImg from "@/assets/valentino-cabanas.webp";
 import nachoImg from "@/assets/nacho-detail-oeste.webp";
 import fabiImg from "@/assets/fabi.webp";
@@ -1843,10 +1843,10 @@ export const TALENTS: Talent[] = [
   // Candidatos: un Reel de Instagram de 1,5M de vistas y tres TikToks de «Cuando te roban…»
   // (municipalidad 1,2M · salud 1,1M · educación 614,7K vistas).
   {
-    slug: "kevin-rap",
+    slug: "kevin-rapp",
     section: "entertainment",
     photo: kevinImg,
-    name: "Kevin Rap",
+    name: "Kevin Rapp",
     handle: "@kevinalainrp",
     reportedDec2026: true,
     hideEmptyVideos: true,
