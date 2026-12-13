@@ -1,11 +1,11 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import { ArrowLeft, Instagram, MessageCircle, Music2, Twitch } from "lucide-react";
 import { Bars } from "@/components/site/Bars";
 import { FeaturedVideos } from "@/components/site/FeaturedVideos";
 import { Reveal, useInView, useScrollProgress } from "@/components/site/Motion";
 import { TalentPhoto } from "@/components/site/TalentCard";
 import { btn, Pending, Section } from "@/components/site/ui";
-import { getTalent, type Talent } from "@/data/talents";
+import { getMovedTalent, getTalent, type Talent } from "@/data/talents";
 import { CONTACT, whatsappLink } from "@/data/site";
 import { DICT, isLang, pageHead, useLang, type Lang } from "@/lib/i18n";
 import { getCardStats } from "@/lib/card-stats";
@@ -16,7 +16,16 @@ import { formatCompact, formatMetric } from "@/lib/metric-format";
 export const Route = createFileRoute("/$lang/talents/$slug")({
   loader: ({ params }) => {
     const t = getTalent(params.slug);
-    if (!t) throw notFound();
+    if (!t) {
+      const moved = getMovedTalent(params.slug);
+      if (moved)
+        throw redirect({
+          to: "/$lang/talents/$slug",
+          params: { lang: params.lang, slug: moved.slug },
+          statusCode: 301,
+        });
+      throw notFound();
+    }
     return { slug: t.slug, name: t.name };
   },
   head: ({ params, loaderData }) => {

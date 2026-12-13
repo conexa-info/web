@@ -1,13 +1,8 @@
 import luaImg from "@/assets/lua-sansat.webp";
-import luaCut from "@/assets/lua-sin-fondo.webp";
 import spikyImg from "@/assets/spiky2.webp";
-import spikyCut from "@/assets/spiky-sin-fondo.webp";
 import felbuckImg from "@/assets/felbuck.webp";
-import felbuckCut from "@/assets/felbuck-sin-fondo.webp";
 import goddermannImg from "@/assets/goddermann.webp";
-import goddermannCut from "@/assets/goddermann-sin-fondo.webp";
 import lowkeyImg from "@/assets/lowkey.webp";
-import lowkeyCut from "@/assets/lowkey-sin-fondo.webp";
 import retornadosImg from "@/assets/retornados.webp";
 import repegadosImg from "@/assets/repegados.webp";
 import patitoImg from "@/assets/patito-bernardi.webp";
@@ -84,6 +79,8 @@ export type TalentSection =
   | "adventure";
 export interface Talent {
   slug: string;
+  /** Old URLs of this profile; they redirect to the current slug. */
+  previousSlugs?: string[];
   /** Menu section; see TALENT_SECTIONS. */
   section: TalentSection;
   name: string;
@@ -92,7 +89,6 @@ export interface Talent {
   /** Omitted until the exact account is confirmed. */
   handle?: string;
   photo?: string; // real photo only; undefined shows a labelled upload slot
-  cutout?: string; // transparent-background version for previews
   featured?: boolean;
   categories: L[];
   intro: L;
@@ -147,7 +143,6 @@ export const TALENTS: Talent[] = [
     slug: "lua-sansat",
     section: "beauty",
     photo: luaImg,
-    cutout: luaCut,
     name: "Lua Sansat",
     handle: "@luasansat",
     featured: true,
@@ -410,7 +405,6 @@ export const TALENTS: Talent[] = [
     slug: "spiky",
     section: "humor",
     photo: spikyImg,
-    cutout: spikyCut,
     name: "Spiky",
     handle: "@juanilecot",
     categories: [
@@ -580,7 +574,6 @@ export const TALENTS: Talent[] = [
     slug: "felbuck",
     section: "humor",
     photo: felbuckImg,
-    cutout: felbuckCut,
     name: "FelBuck_",
     handle: "@felbuck_",
     categories: [
@@ -748,7 +741,6 @@ export const TALENTS: Talent[] = [
     slug: "goddermann",
     section: "humor",
     photo: goddermannImg,
-    cutout: goddermannCut,
     name: "Goddermann",
     handle: "@goddermann",
     categories: [
@@ -904,13 +896,16 @@ export const TALENTS: Talent[] = [
     slug: "lowkey",
     section: "music",
     photo: lowkeyImg,
-    cutout: lowkeyCut,
     name: "Lowkey Santo",
     handle: "@lowkeysanto.stz",
-    categories: [l("Creador de contenido", "Content creator")],
+    categories: [
+      l("Música urbana", "Urban music"),
+      l("Producción musical", "Music production"),
+      l("Drill", "Drill"),
+    ],
     intro: l(
-      "Creo contenido en Instagram y TikTok para una comunidad de 52.812 seguidores que habla español.",
-      "I create content on Instagram and TikTok for a Spanish-speaking community of 52,812 followers.",
+      "Artista y productor de la escena urbana y drill argentina, parte del colectivo All Santoz.",
+      "Artist and producer from Argentina's urban and drill scene, part of the All Santoz collective.",
     ),
     socials: [
       { platform: "Instagram", url: "https://www.instagram.com/lowkeysanto.stz/" },
@@ -1026,8 +1021,12 @@ export const TALENTS: Talent[] = [
     languages: [{ label: l("Español", "Spanish"), value: 98.6 }],
     bio: [
       l(
-        "Soy Lowkey Santo y publico contenido en Instagram y TikTok, donde me siguen 52.812 personas.",
-        "I'm Lowkey Santo and I post content on Instagram and TikTok, where 52,812 people follow me.",
+        "Soy Lowkey Santo, artista, productor musical y creador de contenido argentino. Formo parte del colectivo All Santoz y de la escena urbana y drill local.",
+        "I'm Lowkey Santo, an Argentine artist, music producer and content creator. I'm part of the All Santoz collective and the local urban and drill scene.",
+      ),
+      l(
+        "Además de lanzar música, trabajo como influencer, community manager y estratega digital. En Instagram y TikTok me siguen 52.812 personas.",
+        "Besides releasing music, I work as an influencer, community manager and digital strategist. 52,812 people follow me on Instagram and TikTok.",
       ),
       l(
         "Mi comunidad habla español (98,6%) y la mitad está en Argentina; también me siguen desde México, Chile, España y Colombia.",
@@ -1049,8 +1048,10 @@ export const TALENTS: Talent[] = [
       ),
     ],
     skills: [
+      l("Producción musical", "Music production"),
+      l("Community management", "Community management"),
+      l("Estrategia digital", "Digital strategy"),
       l("Formato corto", "Short-form"),
-      l("Alcance a no seguidores", "Reach beyond followers"),
       l("Audiencia hispanohablante", "Spanish-speaking audience"),
       l("TikTok + Instagram", "TikTok + Instagram"),
     ],
@@ -1844,6 +1845,7 @@ export const TALENTS: Talent[] = [
   // (municipalidad 1,2M · salud 1,1M · educación 614,7K vistas).
   {
     slug: "kevin-rapp",
+    previousSlugs: ["kevin-rap"],
     section: "entertainment",
     photo: kevinImg,
     name: "Kevin Rapp",
@@ -2506,23 +2508,29 @@ export const TALENTS: Talent[] = [
       ),
     ],
     socials: [{ platform: "TikTok", url: "https://www.tiktok.com/@nachobailone_" }],
-    // No follower or view counts reported yet: the card shows viewers, left out of home totals.
-    keyStats: {},
+    // TikTok followers reported as "47K" in December 2026; no view count yet.
+    keyStats: { followers: 47000, followersPrefix: "≈" },
     cardStats: [
+      {
+        value: 47000,
+        format: "compact",
+        prefix: "≈",
+        label: l("Seguidores en TikTok", "TikTok followers"),
+      },
       {
         value: 1300000,
         format: "compact",
         prefix: "≈",
         label: l("Especta­dores en TikTok · 28 días", "TikTok viewers · 28 days"),
       },
-      {
-        value: 639900,
-        format: "compact",
-        prefix: "≈",
-        label: l("Especta­dores nuevos · 28 días", "New viewers · 28 days"),
-      },
     ],
     highlights: [
+      {
+        value: 47000,
+        format: "compact",
+        prefix: "≈",
+        label: l("seguidores en TikTok", "TikTok followers"),
+      },
       {
         value: 1300000,
         format: "compact",
@@ -2544,8 +2552,8 @@ export const TALENTS: Talent[] = [
     pitch: {
       title: l("Un alcance que suma espectadores nuevos.", "Reach that keeps adding new viewers."),
       text: l(
-        "Nacho muestra de cerca el trabajo de detailing automotor. Del 3 al 30 de noviembre, su contenido registró aproximadamente 1,3 millones de espectadores en TikTok, entre ellos 639,9 mil nuevos. El 71,3% de sus espectadores tenía entre 18 y 34 años.",
-        "Nacho shows car detailing work up close. From November 3 to 30, that content reached roughly 1.3 million viewers on TikTok, 639.9 thousand of them new. 71.3% of those viewers were aged 18 to 34.",
+        "Nacho muestra de cerca el trabajo de detailing automotor para una comunidad de ≈47K seguidores en TikTok. Del 3 al 30 de noviembre, su contenido registró aproximadamente 1,3 millones de espectadores en TikTok, entre ellos 639,9 mil nuevos. El 71,3% de sus espectadores tenía entre 18 y 34 años.",
+        "Nacho shows car detailing work up close to a community of ≈47K TikTok followers. From November 3 to 30, that content reached roughly 1.3 million viewers on TikTok, 639.9 thousand of them new. 71.3% of those viewers were aged 18 to 34.",
       ),
       strengths: [
         {
@@ -2572,7 +2580,19 @@ export const TALENTS: Talent[] = [
     },
     groups: [
       {
-        title: l("TikTok", "TikTok"),
+        title: l("TikTok · comunidad", "TikTok · community"),
+        period: l("Diciembre 2026", "December 2026"),
+        metrics: [
+          {
+            value: 47000,
+            format: "compact",
+            prefix: "≈",
+            label: l("Seguidores", "Followers"),
+          },
+        ],
+      },
+      {
+        title: l("TikTok · alcance", "TikTok · reach"),
         period: l("3 – 30 nov 2026 · 28 días", "Nov 3 – 30, 2026 · 28 days"),
         metrics: [
           {
@@ -2824,19 +2844,25 @@ export const TALENTS: Talent[] = [
     hideEmptyVideos: true,
     location: l("Buenos Aires, Argentina", "Buenos Aires, Argentina"),
     categories: [
+      l("Fútbol", "Football"),
+      l("Fitness", "Fitness"),
+      l("Humor", "Comedy"),
       l("Moda", "Fashion"),
-      l("Lifestyle", "Lifestyle"),
       l("UGC", "UGC"),
       l("Campañas", "Campaigns"),
     ],
     intro: l(
-      "Modelo y creador de contenido de Buenos Aires. Hace moda, lifestyle, campañas y UGC, con contenido auténtico que conecta con la gente y refleja la identidad de cada marca.",
-      "Model and content creator from Buenos Aires. Ian works in fashion, lifestyle, campaigns and UGC, with authentic content that connects with people and reflects each brand's identity.",
+      "Modelo, creador de contenido y futbolista amateur de Buenos Aires. Comparte fútbol, entrenamientos y shorts deportivos de humor, además de moda, campañas y UGC.",
+      "Model, content creator and amateur footballer from Buenos Aires. Ian shares football, training sessions and short sports comedy videos, plus fashion, campaigns and UGC.",
     ),
     bio: [
       l(
-        "Soy Ian, modelo y creador de contenido. Me enfoco en moda, lifestyle, campañas y UGC.",
-        "I'm Ian, a model and content creator. I focus on fashion, lifestyle, campaigns and UGC.",
+        "Soy Ian, modelo, creador de contenido y futbolista amateur. Me enfoco en moda, lifestyle, campañas y UGC.",
+        "I'm Ian, a model, content creator and amateur footballer. I focus on fashion, lifestyle, campaigns and UGC.",
+      ),
+      l(
+        "Juego al fútbol en Actores Fútbol Club. En redes comparto entrenamientos, vida fitness, contenido de fútbol y shorts deportivos de humor.",
+        "I play football for Actores Fútbol Club. On social media I share training sessions, fitness life, football content and short sports comedy videos.",
       ),
       l(
         "Creo en el poder de la imagen para transmitir emociones y contar historias. En cada trabajo pongo personalidad, creatividad y profesionalismo, para que el resultado refleje la identidad de la marca.",
@@ -2983,6 +3009,8 @@ export const TALENTS: Talent[] = [
       ),
     ],
     skills: [
+      l("Fútbol", "Football"),
+      l("Shorts de humor", "Comedy shorts"),
       l("Producciones de moda", "Fashion productions"),
       l("Campañas", "Campaigns"),
       l("UGC", "UGC"),
@@ -3230,5 +3258,9 @@ const shownFollowers = (t: Talent) =>
 export const TALENTS_BY_FOLLOWERS = [...TALENTS].sort(
   (a, b) => shownFollowers(b) - shownFollowers(a),
 );
+
+/** The talent whose profile used to live at this slug, if any. */
+export const getMovedTalent = (slug: string) =>
+  TALENTS.find((t) => t.previousSlugs?.includes(slug));
 
 export const getTalent = (slug: string) => TALENTS.find((t) => t.slug === slug);

@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Instagram, Linkedin, Mail, MapPin, MessageCircle } from "lucide-react";
 import { btn } from "@/components/site/ui";
 import { CONTACT, SOCIALS, whatsappLink } from "@/data/site";
-import { TALENTS } from "@/data/talents";
+import { TALENTS_BY_FOLLOWERS } from "@/data/talents";
 import { pageHead, useLang, useT } from "@/lib/i18n";
 
 export const Route = createFileRoute("/$lang/contact")({
@@ -45,7 +45,7 @@ function Contact() {
               <Link to="/$lang/brands" params={{ lang }} hash="brief" className={btn()}>
                 {d.form.brand.submit}
               </Link>
-              {TALENTS.map((t) => (
+              {TALENTS_BY_FOLLOWERS.map((t) => (
                 <a
                   key={t.slug}
                   href={whatsappLink(c.waTalent(t.name))}
