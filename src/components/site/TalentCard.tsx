@@ -3,6 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import type { Talent } from "@/data/talents";
 import { DICT, type Lang } from "@/lib/i18n";
 import { getCardStats } from "@/lib/card-stats";
+import { CountUp } from "./CountUp";
 import { useInView } from "./Motion";
 
 export function TalentPhoto({
@@ -92,7 +93,7 @@ export function TalentCard({
               <dd
                 className={`font-display text-xl md:text-3xl ${i ? "text-primary" : "text-foreground"}`}
               >
-                {s.value}
+                <CountUp lang={lang} text={s.value} />
               </dd>
             </div>
           ))}

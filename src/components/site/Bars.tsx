@@ -1,4 +1,5 @@
 import type { Lang } from "@/lib/i18n";
+import { CountUp } from "./CountUp";
 import { useInView } from "./Motion";
 
 export function Bars({
@@ -34,7 +35,9 @@ export function Bars({
               {i.prefix && <span className="mr-2">{i.prefix}</span>}
               {i.label}
             </span>
-            <span className="shrink-0 font-bold tabular-nums">{show(i.value)}</span>
+            <span className="shrink-0 font-bold tabular-nums">
+              <CountUp lang={lang} text={show(i.value)} />
+            </span>
           </div>
           <div className="h-2.5 overflow-hidden rounded-full bg-muted">
             <div

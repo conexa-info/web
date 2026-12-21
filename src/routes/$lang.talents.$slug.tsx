@@ -17,6 +17,7 @@ import { btn, Pending, Section } from "@/components/site/ui";
 import { getMovedTalent, getTalent, type AudienceShare, type Talent } from "@/data/talents";
 import { CONTACT, whatsappLink } from "@/data/site";
 import { DICT, isLang, pageHead, useLang, type Lang } from "@/lib/i18n";
+import { CountUp } from "@/components/site/CountUp";
 import { getCardStats } from "@/lib/card-stats";
 import { formatCompact, formatMetric } from "@/lib/metric-format";
 
@@ -144,7 +145,7 @@ function Profile() {
                     <div key={s.label} className="flex flex-col-reverse justify-end">
                       <dt className="mt-1 text-sm text-muted-foreground">{s.label}</dt>
                       <dd className={`font-display text-4xl md:text-5xl ${i ? "text-neon" : ""}`}>
-                        {s.value}
+                        <CountUp lang={lang} text={s.value} />
                       </dd>
                     </div>
                   ))}
@@ -229,8 +230,10 @@ function Profile() {
               <Reveal key={m.label.es} delay={i * 90}>
                 <div className="h-full rounded-3xl border border-ink-foreground/15 p-6">
                   <p className="font-display text-4xl font-extrabold text-gradient">
-                    {m.prefix ?? ""}
-                    {formatMetric(m.value, lang, m.format)}
+                    <CountUp
+                      lang={lang}
+                      text={(m.prefix ?? "") + formatMetric(m.value, lang, m.format)}
+                    />
                   </p>
                   <p className="mt-1 text-sm opacity-80">{m.label[lang]}</p>
                 </div>
@@ -301,8 +304,10 @@ function Profile() {
                       className="min-w-0 rounded-lg border bg-card p-5 shadow-card"
                     >
                       <p className="font-display text-3xl font-extrabold">
-                        {m.prefix ?? ""}
-                        {formatMetric(m.value, lang, m.format)}
+                        <CountUp
+                          lang={lang}
+                          text={(m.prefix ?? "") + formatMetric(m.value, lang, m.format)}
+                        />
                       </p>
                       <p className="mt-1 font-semibold">{m.label[lang]}</p>
                       {m.note && (
@@ -477,8 +482,10 @@ function Profile() {
                       {s.k[lang]}
                     </p>
                     <p className="mt-2 font-display text-5xl font-extrabold text-gradient">
-                      {s.prefix ?? ""}
-                      {formatMetric(s.v, lang, s.format)}
+                      <CountUp
+                        lang={lang}
+                        text={(s.prefix ?? "") + formatMetric(s.v, lang, s.format)}
+                      />
                     </p>
                     <p className="mt-2 text-sm opacity-80">{s.d[lang]}</p>
                   </div>

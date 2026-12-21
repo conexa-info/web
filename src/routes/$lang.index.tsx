@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import heroImg from "@/assets/hero-creator.webp";
+import { CountUp } from "@/components/site/CountUp";
 import { ConnectionFlow } from "@/components/site/ConnectionFlow";
 import { Faq, faqJsonLd } from "@/components/site/Faq";
 import { TalentGrid } from "@/components/site/TalentCard";
@@ -113,10 +114,12 @@ function Home() {
                 [String(TALENTS.length), t.hero.stats.talents],
                 [`+${formatCompact(totalFollowers, lang)}`, t.hero.stats.followers],
                 [`+${formatCompact(totalViews, lang)}`, t.hero.stats.views],
-              ].map(([v, l]) => (
+              ].map(([v = "", l]) => (
                 <div key={l} className="flex min-w-0 flex-col-reverse justify-end">
                   <dt className="mt-1 text-xs text-muted-foreground md:text-sm">{l}</dt>
-                  <dd className="font-display text-3xl text-neon md:text-5xl">{v}</dd>
+                  <dd className="font-display text-3xl text-neon md:text-5xl">
+                    <CountUp lang={lang} text={v} />
+                  </dd>
                 </div>
               ))}
             </dl>
