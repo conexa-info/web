@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
+import { getRequestHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { CONTACT } from "@/data/site";
+import { HONEYPOT, MIN_FILL_MS } from "@/lib/spam";
 
 // Delivers a form submission to the team. Runs only on the server, in parallel:
 //  - Email through Resend: RESEND_API_KEY, RESEND_FROM (sender on a domain verified
@@ -9,12 +11,68 @@ import { CONTACT } from "@/data/site";
 //    (see scripts/google-sheets-webhook.gs for the sheet side).
 // The submission counts as delivered when at least one channel accepted it.
 
+const MAX_FIELDS = 30;
+
 const input = z.object({
   kind: z.enum(["brand", "creator"]),
+  // Count the keys before Zod walks the record, so an oversized payload is
+  // rejected without validating every entry.
   fields: z
-    .record(z.string().max(60), z.string().max(2000))
-    .refine((f) => Object.keys(f).length <= 30),
+    .custom<Record<string, unknown>>(
+      (v) =>
+        typeof v === "object" &&
+        v !== null &&
+        !Array.isArray(v) &&
+        Object.keys(v).length <= MAX_FIELDS,
+    )
+    .pipe(z.record(z.string().regex(/^[a-z][a-z_]{0,39}$/), z.string().max(2000))),
+  // Milliseconds the visitor spent on the form before sending it.
+  elapsed: z.number().int().nonnegative().max(86_400_000),
 });
+
+// --- Spam protection -------------------------------------------------------
+// The browser already drops obvious bots; these checks repeat that on the
+// server, where a script calling the endpoint directly can't skip them.
+
+// Sliding window per client IP, plus a cap for the whole instance. The state
+// lives in memory, so it is per server instance: it slows a flood down, and
+// Vercel's firewall is the place for a hard, global limit.
+const WINDOW_MS = 10 * 60 * 1000;
+const PER_IP = 5;
+const PER_INSTANCE = 60;
+const hits = new Map<string, number[]>();
+let instanceHits: number[] = [];
+
+function clientIp(): string {
+  const forwarded =
+    getRequestHeader("x-real-ip") ??
+    getRequestHeader("x-vercel-forwarded-for") ??
+    getRequestHeader("x-forwarded-for");
+  return forwarded?.split(",")[0]?.trim() || "unknown";
+}
+
+/** Records one submission; false when the IP or the instance is over its limit. */
+export function allowSubmission(ip: string, now = Date.now()): boolean {
+  const since = now - WINDOW_MS;
+  instanceHits = instanceHits.filter((t) => t > since);
+  const mine = (hits.get(ip) ?? []).filter((t) => t > since);
+  if (mine.length >= PER_IP || instanceHits.length >= PER_INSTANCE) {
+    hits.set(ip, mine);
+    return false;
+  }
+  mine.push(now);
+  hits.set(ip, mine);
+  instanceHits.push(now);
+  if (hits.size > 5000) {
+    for (const [k, v] of hits) if (!v.some((t) => t > since)) hits.delete(k);
+  }
+  return true;
+}
+
+export function resetSubmissionLimits() {
+  hits.clear();
+  instanceHits = [];
+}
 
 /** Column / email labels, in the order they appear in the sheet. */
 const LABELS: Record<string, string> = {
@@ -115,6 +173,15 @@ async function appendRow(kind: "brand" | "creator", f: Record<string, string>): 
 export const submitLead = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => input.parse(d))
   .handler(async ({ data }) => {
+    // Bots get the same answer as people, so they can't tell they were caught.
+    if (data.fields[HONEYPOT] || data.elapsed < MIN_FILL_MS) {
+      console.warn("[lead] dropped as spam");
+      return { ok: true, emailed: false, saved: false };
+    }
+    if (!allowSubmission(clientIp())) {
+      console.warn("[lead] rate limited");
+      return { ok: false, emailed: false, saved: false, limited: true };
+    }
     const settle = (p: Promise<boolean>) =>
       p.catch((err: unknown) => {
         console.error("[lead] channel threw", err);

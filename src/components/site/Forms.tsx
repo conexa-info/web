@@ -5,6 +5,7 @@ import { TALENTS } from "@/data/talents";
 import { mailtoLink, whatsappLink } from "@/data/site";
 import { DICT, type Lang } from "@/lib/i18n";
 import { trackLead } from "@/lib/analytics";
+import { HONEYPOT, MIN_FILL_MS } from "@/lib/spam";
 import { submitLead } from "@/lib/submit-lead";
 import { btn } from "./ui";
 
@@ -72,8 +73,6 @@ const reqPhone = req(40).refine(isPhone, "phone");
 const optPhone = opt(40).refine((v) => !v || isPhone(v), "phone");
 
 // Spam trap: bots fill the hidden field or submit within seconds of loading the form.
-const HONEYPOT = "nickname";
-const MIN_FILL_MS = 3000;
 const looksLikeBot = (data: Record<string, string>, startedAt: number) =>
   !!data[HONEYPOT] || Date.now() - startedAt < MIN_FILL_MS;
 
@@ -95,6 +94,7 @@ async function deliverLead(
   kind: "brand" | "creator",
   lang: Lang,
   fields: Record<string, unknown>,
+  startedAt: number,
 ): Promise<boolean> {
   const flat: Record<string, string> = {};
   for (const [k, v] of Object.entries(fields))
@@ -105,7 +105,10 @@ async function deliverLead(
     const timeout = new Promise<{ ok: false }>((resolve) => {
       timer = setTimeout(() => resolve({ ok: false }), SUBMIT_TIMEOUT_MS);
     });
-    const res = await Promise.race([submitLead({ data: { kind, fields: flat } }), timeout]);
+    const res = await Promise.race([
+      submitLead({ data: { kind, fields: flat, elapsed: Date.now() - startedAt } }),
+      timeout,
+    ]);
     if (res.ok) trackLead(kind, lang);
     else console.error("[form] lead not delivered", res);
     return res.ok;
@@ -259,7 +262,12 @@ export function BrandForm({
     }
     setState("sending");
     const v = parsed.data;
-    const ok = await deliverLead("brand", lang, { ...v, consent: undefined, locale: lang });
+    const ok = await deliverLead(
+      "brand",
+      lang,
+      { ...v, consent: undefined, locale: lang },
+      startedAt,
+    );
     setState(ok ? "success" : "error");
   }
 
@@ -385,12 +393,17 @@ export function CreatorForm({ lang }: { lang: Lang }) {
     }
     setState("sending");
     const v = parsed.data;
-    const ok = await deliverLead("creator", lang, {
-      ...v,
-      consent: undefined,
-      is_adult: undefined,
-      locale: lang,
-    });
+    const ok = await deliverLead(
+      "creator",
+      lang,
+      {
+        ...v,
+        consent: undefined,
+        is_adult: undefined,
+        locale: lang,
+      },
+      startedAt,
+    );
     setState(ok ? "success" : "error");
   }
 

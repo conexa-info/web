@@ -1,5 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Instagram, Linkedin, Mail, MapPin, MessageCircle } from "lucide-react";
+import { useState } from "react";
+import {
+  CalendarDays,
+  ExternalLink,
+  Instagram,
+  Linkedin,
+  Loader2,
+  Mail,
+  MapPin,
+  MessageCircle,
+} from "lucide-react";
 import { btn } from "@/components/site/ui";
 import { CONTACT, SOCIALS, whatsappLink } from "@/data/site";
 import { TALENTS_BY_FOLLOWERS } from "@/data/talents";
@@ -37,6 +47,8 @@ function Contact() {
             <p className="mt-4 text-lg font-bold md:text-2xl">{CONTACT.whatsappDisplay}</p>
           </a>
         </div>
+
+        <Booking />
 
         <div className="mt-5 grid gap-5 md:grid-cols-2">
           <div className="rounded-3xl border bg-card p-7">
@@ -100,5 +112,52 @@ function Contact() {
         </div>
       </div>
     </section>
+  );
+}
+
+// Google's appointment page is cross-origin, so its inside can't be restyled;
+// the frame around it matches the site's cards. It loads lazily, when the
+// visitor scrolls near it, with a spinner behind it until it paints.
+function Booking() {
+  const c = useT().contact;
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <div id="agenda" className="mt-5 scroll-mt-24 rounded-3xl border bg-card p-5 md:p-7">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <CalendarDays className="h-6 w-6 text-primary" aria-hidden />
+          <h2 className="mt-4 text-2xl font-bold">{c.bookingTitle}</h2>
+          <p className="mt-2 max-w-xl text-muted-foreground">{c.bookingBody}</p>
+        </div>
+        <a
+          href={CONTACT.bookingUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={btn({ variant: "outline" })}
+        >
+          {c.bookingOpen} <ExternalLink className="h-4 w-4" aria-hidden />
+        </a>
+      </div>
+      <div className="relative mt-6 overflow-hidden rounded-2xl border bg-white shadow-sm">
+        {!loaded && (
+          <div
+            className="absolute inset-0 flex items-center justify-center gap-3 text-sm text-muted-foreground"
+            aria-hidden
+          >
+            <Loader2 className="h-5 w-5 animate-spin text-primary" />
+            {c.bookingLoading}
+          </div>
+        )}
+        <iframe
+          src={`${CONTACT.bookingUrl}?gv=true`}
+          title={c.bookingTitle}
+          loading="lazy"
+          onLoad={() => setLoaded(true)}
+          className={`relative block h-[720px] w-full border-0 transition-opacity duration-500 md:h-[640px] ${
+            loaded ? "opacity-100" : "opacity-0"
+          }`}
+        />
+      </div>
+    </div>
   );
 }

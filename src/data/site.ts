@@ -4,6 +4,9 @@ export const CONTACT = {
   whatsappNumber: "5491154714007",
   whatsappDisplay: "+54 9 11 5471-4007",
   siteUrl: "https://www.conexa-agency.com.ar",
+  // Google Calendar appointment schedule (Contact page booking section).
+  bookingUrl:
+    "https://calendar.google.com/calendar/appointments/schedules/AcZssZ1j1uj7K2pmUtXWR9oleFn28P-r9vjV1VDRxD1IHFfGCrKtyME8uzyIO3nNeybIL-6JKbIzMw5z",
 };
 
 // Official Conexa profiles. WhatsApp and email stay in CONTACT.

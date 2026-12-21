@@ -275,6 +275,10 @@ const es = {
     waTalent: (name: string) =>
       `Hola, conocí Conexa y me gustaría consultar por una colaboración con ${name}.`,
     mailSubject: "Consulta desde la web de Conexa",
+    bookingTitle: "Agendá una reunión",
+    bookingBody: "Elegí el día y horario que te quede cómodo para una videollamada con el equipo.",
+    bookingOpen: "Abrir en Google Calendar",
+    bookingLoading: "Cargando horarios…",
   },
   form: {
     required: "Obligatorio",
@@ -749,6 +753,10 @@ const en: Dict = {
     waTalent: (name: string) =>
       `Hi, I found Conexa and I'd like to ask about a collaboration with ${name}.`,
     mailSubject: "Inquiry from the Conexa website",
+    bookingTitle: "Book a meeting",
+    bookingBody: "Pick a day and time that works for you for a video call with the team.",
+    bookingOpen: "Open in Google Calendar",
+    bookingLoading: "Loading available times…",
   },
   form: {
     required: "Required",
