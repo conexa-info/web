@@ -207,7 +207,7 @@ const es = {
       },
       {
         name: "Emi",
-        role: "Área estratégica de Marketing",
+        role: "CMO · Marketing",
         text: "Diseña la estrategia de cada campaña, definiendo objetivos, mensajes y formatos para crear contenido relevante y conectar con las audiencias.",
       },
     ],
@@ -689,8 +689,8 @@ const en: Dict = {
         text: "Brings his audience and short-form expertise, developing creative strategies that connect with people and boost brand visibility.",
       },
       {
-        name: "Emilia",
-        role: "Marketing strategy",
+        name: "Emi",
+        role: "CMO · Marketing",
         text: "Designs each campaign's strategy, defining goals, messages and formats to create relevant content and connect with audiences.",
       },
     ],
