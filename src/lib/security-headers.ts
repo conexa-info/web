@@ -13,7 +13,7 @@ const CSP = [
   "img-src 'self' data: blob: https:",
   "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
   // Booking calendar and the featured-video players.
-  "frame-src https://calendar.google.com https://www.tiktok.com https://www.instagram.com",
+  "frame-src https://calendar.google.com https://www.tiktok.com https://www.instagram.com https://www.youtube-nocookie.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

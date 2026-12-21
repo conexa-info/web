@@ -4,7 +4,9 @@ export type MetricFormat = "percent" | "compact" | "compact2";
 
 /** "compact" keeps one decimal at any scale: 135600 → "135,6K" (es) / "135.6K" (en). "compact2" keeps two. */
 export function formatMetric(value: string | number, lang: Lang, format?: MetricFormat) {
-  if (typeof value === "string") return value;
+  // Older figures are stored as text ("13.6M"): only the decimal mark changes per language.
+  if (typeof value === "string")
+    return lang === "es" ? value.replace(/(\d)\.(\d{1,2})(?=[KM%])/g, "$1,$2") : value;
   if (format === "compact") return formatCompact(value, lang, 1);
   if (format === "compact2") return formatCompact(value, lang, 2);
   const formatted = value.toLocaleString(lang === "es" ? "es-AR" : "en-US", {

@@ -7,6 +7,7 @@ import { useInView } from "./Motion";
 
 export function TalentPhoto({
   talent,
+  lang,
   className = "",
   eager = false,
 }: {
@@ -19,10 +20,10 @@ export function TalentPhoto({
     return (
       <img
         src={talent.photo}
-        alt={talent.name}
+        alt={talent.photoAlt?.[lang] ?? talent.name}
         loading={eager ? "eager" : "lazy"}
         decoding="async"
-        className={`h-full w-full object-cover ${className}`}
+        className={`h-full w-full object-cover ${talent.photoTop ? "object-top" : ""} ${className}`}
       />
     );
   // Typographic cover while there is no real photo: the name only, no "pending" label.

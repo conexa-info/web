@@ -161,6 +161,7 @@ const es = {
     videosPending: "Selección pendiente",
     playVideo: "Reproducir video",
     originalVideo: "Ver publicación original",
+    watchOn: "Ver en",
     closeVideo: "Cerrar video",
     galleryCats: [
       "Lifestyle + Experiencias",
@@ -176,7 +177,7 @@ const es = {
     pending: "Pendiente de revisión antes de publicar",
     opportunitiesTitle: "Oportunidades de colaboración",
     opportunitiesText:
-      "Contanos tu producto, servicio o experiencia y armamos una propuesta a medida junto al creador.",
+      "Contanos tu producto, servicio o experiencia y armamos una propuesta a medida junto al talento.",
   },
   about: {
     eyebrow: "Nosotros",
@@ -380,7 +381,7 @@ const es = {
           },
           {
             q: "¿Con qué creadores trabajan?",
-            a: "Representamos talentos de humor, lifestyle, belleza, entretenimiento y experimentos sociales, con audiencias en Argentina y otros países, como Italia. Podés ver algunos en la sección Talentos.",
+            a: "Representamos talentos de humor, entretenimiento, beauty y moda, lifestyle, deporte, fitness, música, gastronomía, autos, viajes y experimentos sociales, con audiencias en Argentina y otros países, como Italia. Podés ver algunos en la sección Talentos.",
           },
           {
             q: "¿Pueden hacer campañas fuera de Argentina?",
@@ -643,6 +644,7 @@ const en: Dict = {
     videosPending: "Selection pending",
     playVideo: "Play video",
     originalVideo: "View original post",
+    watchOn: "Watch on",
     closeVideo: "Close video",
     galleryCats: [
       "Lifestyle + Experiences",
@@ -858,7 +860,7 @@ const en: Dict = {
           },
           {
             q: "Which creators do you work with?",
-            a: "We represent talent in humor, lifestyle, beauty, entertainment and social experiments, with audiences in Argentina and other countries, such as Italy. You can see some of them in the Talent section.",
+            a: "We represent talent in comedy, entertainment, beauty and fashion, lifestyle, sports, fitness, music, food, cars, travel and social experiments, with audiences in Argentina and other countries, such as Italy. You can see some of them in the Talent section.",
           },
           {
             q: "Can you run campaigns outside Argentina?",

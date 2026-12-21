@@ -24,44 +24,46 @@ export function FeaturedVideos({ talent, lang }: { talent: Talent; lang: Lang })
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {videos.map((video) => (
             <article key={video.url} className="min-w-0">
-              <div className="relative aspect-[9/16] overflow-hidden rounded-lg border bg-card">
-                {active === video.url ? (
-                  <>
-                    <iframe
-                      src={video.embedUrl}
-                      title={video.title[lang]}
-                      className="h-full w-full border-0"
-                      allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
-                      allowFullScreen
-                      referrerPolicy="strict-origin-when-cross-origin"
-                    />
-                    <Button
-                      variant="secondary"
-                      size="icon"
-                      className="absolute right-2 top-2"
-                      aria-label={p.closeVideo}
-                      title={p.closeVideo}
-                      onClick={() => setActive(null)}
-                    >
-                      <X />
-                    </Button>
-                  </>
-                ) : (
-                  <div className="flex h-full flex-col items-center justify-center gap-6 p-6 text-center">
-                    <span className="eyebrow">{video.platform}</span>
-                    <p className="font-display text-3xl leading-tight">{video.title[lang]}</p>
-                    <Button
-                      size="icon"
-                      className="h-14 w-14 rounded-full"
-                      aria-label={`${p.playVideo}: ${video.title[lang]}`}
-                      title={p.playVideo}
-                      onClick={() => setActive(video.url)}
-                    >
-                      <Play />
-                    </Button>
-                  </div>
-                )}
-              </div>
+              {video.embedUrl && (
+                <div className="relative aspect-[9/16] overflow-hidden rounded-lg border bg-card">
+                  {active === video.url ? (
+                    <>
+                      <iframe
+                        src={video.embedUrl}
+                        title={video.title[lang]}
+                        className="h-full w-full border-0"
+                        allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+                        allowFullScreen
+                        referrerPolicy="strict-origin-when-cross-origin"
+                      />
+                      <Button
+                        variant="secondary"
+                        size="icon"
+                        className="absolute right-2 top-2"
+                        aria-label={p.closeVideo}
+                        title={p.closeVideo}
+                        onClick={() => setActive(null)}
+                      >
+                        <X />
+                      </Button>
+                    </>
+                  ) : (
+                    <div className="flex h-full flex-col items-center justify-center gap-6 p-6 text-center">
+                      <span className="eyebrow">{video.platform}</span>
+                      <p className="font-display text-3xl leading-tight">{video.title[lang]}</p>
+                      <Button
+                        size="icon"
+                        className="h-14 w-14 rounded-full"
+                        aria-label={`${p.playVideo}: ${video.title[lang]}`}
+                        title={p.playVideo}
+                        onClick={() => setActive(video.url)}
+                      >
+                        <Play />
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              )}
               <h3 className="mt-4 text-lg font-semibold">{video.title[lang]}</h3>
               <Button
                 asChild
@@ -69,7 +71,7 @@ export function FeaturedVideos({ talent, lang }: { talent: Talent; lang: Lang })
                 className="mt-1 h-auto justify-start whitespace-normal p-0 text-left"
               >
                 <a href={video.url} target="_blank" rel="noopener noreferrer">
-                  {p.originalVideo}
+                  {video.embedUrl ? p.originalVideo : `${p.watchOn} ${video.platform}`}
                   <ExternalLink aria-hidden />
                 </a>
               </Button>

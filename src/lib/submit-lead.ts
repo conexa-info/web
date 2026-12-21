@@ -26,8 +26,9 @@ const input = z.object({
         Object.keys(v).length <= MAX_FIELDS,
     )
     .pipe(z.record(z.string().regex(/^[a-z][a-z_]{0,39}$/), z.string().max(2000))),
-  // Milliseconds the visitor spent on the form before sending it.
-  elapsed: z.number().int().nonnegative().max(86_400_000),
+  // Milliseconds the visitor spent on the form before sending it. No upper limit:
+  // someone may leave the tab open for days and then send it.
+  elapsed: z.number().int().nonnegative(),
 });
 
 // --- Spam protection -------------------------------------------------------

@@ -50,6 +50,13 @@ describe("CreatorForm", () => {
     expect(submitLead).not.toHaveBeenCalled();
   });
 
+  it("asks for consent and legal age with their own messages", () => {
+    render(<CreatorForm lang="es" />);
+    fireEvent.submit(document.querySelector("form")!);
+    expect(screen.getByText(DICT.es.form.errors.consent)).toBeInTheDocument();
+    expect(screen.getByText(DICT.es.form.errors.adult)).toBeInTheDocument();
+  });
+
   it("rejects a WhatsApp number that is not a phone", () => {
     render(<CreatorForm lang="es" />);
     set("whatsapp", "llamame");

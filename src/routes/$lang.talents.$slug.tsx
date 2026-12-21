@@ -1,11 +1,20 @@
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
-import { ArrowLeft, Instagram, MessageCircle, Music2, Twitch } from "lucide-react";
+import {
+  ArrowLeft,
+  Facebook,
+  Instagram,
+  MessageCircle,
+  Music2,
+  Radio,
+  Twitch,
+  Youtube,
+} from "lucide-react";
 import { Bars } from "@/components/site/Bars";
 import { FeaturedVideos } from "@/components/site/FeaturedVideos";
 import { Reveal, useInView, useScrollProgress } from "@/components/site/Motion";
 import { TalentPhoto } from "@/components/site/TalentCard";
 import { btn, Pending, Section } from "@/components/site/ui";
-import { getMovedTalent, getTalent, type Talent } from "@/data/talents";
+import { getMovedTalent, getTalent, type AudienceShare, type Talent } from "@/data/talents";
 import { CONTACT, whatsappLink } from "@/data/site";
 import { DICT, isLang, pageHead, useLang, type Lang } from "@/lib/i18n";
 import { getCardStats } from "@/lib/card-stats";
@@ -57,7 +66,7 @@ function personJsonLd(t: Talent, lang: Lang) {
       name: t.name,
       alternateName: t.handle,
       description: t.intro[lang],
-      jobTitle: lang === "es" ? "Creador de contenido" : "Content creator",
+      jobTitle: lang === "es" ? "Creación de contenido" : "Content creator",
       knowsAbout: t.categories.map((c) => c[lang]),
       sameAs: t.socials.map((s) => s.url),
       affiliation: { "@type": "Organization", name: "CONEXA", url: CONTACT.siteUrl },
@@ -154,6 +163,12 @@ function Profile() {
                       <Instagram className="h-4 w-4" />
                     ) : s.platform === "Twitch" ? (
                       <Twitch className="h-4 w-4" />
+                    ) : s.platform === "Facebook" ? (
+                      <Facebook className="h-4 w-4" />
+                    ) : s.platform === "YouTube" ? (
+                      <Youtube className="h-4 w-4" />
+                    ) : s.platform === "Kick" ? (
+                      <Radio className="h-4 w-4" />
                     ) : (
                       <Music2 className="h-4 w-4" />
                     )}{" "}
@@ -373,9 +388,9 @@ function Profile() {
               <div className="mt-5 grid gap-6 lg:grid-cols-3">
                 {[
                   { title: p.ages, items: a.age },
-                  { title: p.gender, items: a.gender, max: 100 },
+                  ...(a.gender ? [{ title: p.gender, items: a.gender, max: 100 }] : []),
                   { title: p.countries, items: a.countries },
-                ].map((b) => (
+                ].map((b: { title: string; items: AudienceShare[]; max?: number }) => (
                   <Reveal key={b.title} className="rounded-3xl bg-card p-6 shadow-card">
                     <h4 className="mb-5 font-bold">{b.title}</h4>
                     <Bars
@@ -434,7 +449,7 @@ function Profile() {
                 <div className="lift h-full rounded-3xl border bg-card p-7">
                   <span className="font-display text-sm font-bold text-primary">0{i + 1}</span>
                   <h3 className="mt-2 text-xl font-bold">{pl.title[lang]}</h3>
-                  <p className="mt-2 text-muted-foreground">{pl.text[lang]}</p>
+                  {pl.text && <p className="mt-2 text-muted-foreground">{pl.text[lang]}</p>}
                 </div>
               </Reveal>
             ))}

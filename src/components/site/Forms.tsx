@@ -227,7 +227,7 @@ const brandSchema = z.object({
   website: opt(300),
   talent: req(60),
   market: req(160),
-  consent: z.literal(true, { errorMap: () => ({ message: "consent" }) }),
+  consent: z.literal(true, { error: "consent" }),
 });
 
 export function BrandForm({
@@ -351,7 +351,7 @@ export function BrandForm({
 const creatorSchema = z.object({
   full_name: req(120).pipe(z.string().min(2, "required")),
   artistic_name: req(120),
-  is_adult: z.literal(true, { errorMap: () => ({ message: "adult" }) }),
+  is_adult: z.literal(true, { error: "adult" }),
   country: req(80),
   city: opt(80),
   email: z.string().trim().min(1, "required").max(255, "long").email("email"),
@@ -364,7 +364,7 @@ const creatorSchema = z.object({
   description: req(2000),
   featured_url: optUrl,
   extra: opt(2000),
-  consent: z.literal(true, { errorMap: () => ({ message: "consent" }) }),
+  consent: z.literal(true, { error: "consent" }),
 });
 
 export function CreatorForm({ lang }: { lang: Lang }) {

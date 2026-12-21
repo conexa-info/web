@@ -36,6 +36,8 @@ describe("Lowkey client-reported metrics", () => {
     expect(formatMetric(4452764, "en")).toBe("4,452,764");
     expect(formatMetric(96.6, "es", "percent")).toBe("96,6%");
     expect(formatMetric(96.6, "en", "percent")).toBe("96.6%");
+    expect(formatMetric("≈13.6M", "es")).toBe("≈13,6M");
+    expect(formatMetric("≈13.6M", "en")).toBe("≈13.6M");
   });
   it("does not invent a measurement date, platform or location", () => {
     expect(talent?.groups.map((g) => g.period?.es)).toEqual([

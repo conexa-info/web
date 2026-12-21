@@ -16,7 +16,8 @@ export function Bars({
   format?: (value: number) => string;
 }) {
   const { ref, inView } = useInView<HTMLUListElement>(0.3);
-  const top = max ?? Math.max(...items.map((i) => i.value));
+  // A lone percentage has nothing to compare with, so it is drawn out of 100.
+  const top = max ?? (items.length === 1 && !format ? 100 : Math.max(...items.map((i) => i.value)));
   const show =
     format ??
     ((v: number) =>

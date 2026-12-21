@@ -13,6 +13,14 @@ import nachoImg from "@/assets/nacho-detail-oeste.webp";
 import fabiImg from "@/assets/fabi.webp";
 import ianImg from "@/assets/ian-diaz.webp";
 import ezequielImg from "@/assets/ezequiel-vedrovnik.webp";
+import elianaImg from "@/assets/eliana-jorge.webp";
+import kentaImg from "@/assets/kenta.webp";
+import fuksImg from "@/assets/fukstv.webp";
+import maxImg from "@/assets/max-asmr.webp";
+import luchoImg from "@/assets/lucho-x-argentina.webp";
+import tomiImg from "@/assets/tomi-firpo.webp";
+import ilayImg from "@/assets/ilay-ventura.webp";
+import clementinoImg from "@/assets/clementino-gimenez.webp";
 import type { Lang } from "@/lib/i18n";
 import type { MetricFormat } from "@/lib/metric-format";
 
@@ -43,9 +51,10 @@ export interface AudienceShare extends Share {
 }
 export interface FeaturedVideo {
   title: L;
-  platform: "Instagram" | "TikTok";
+  platform: "Instagram" | "TikTok" | "YouTube";
   url: string;
-  embedUrl: string;
+  /** Vertical player; omitted for horizontal videos, which show only a link. */
+  embedUrl?: string;
   sourceUrl: string;
 }
 /**
@@ -76,19 +85,26 @@ export type TalentSection =
   | "food"
   | "cars"
   | "wellness"
-  | "adventure";
+  | "adventure"
+  | "travel";
 export interface Talent {
   slug: string;
   /** Old URLs of this profile; they redirect to the current slug. */
   previousSlugs?: string[];
   /** Menu section; see TALENT_SECTIONS. */
   section: TalentSection;
+  /** Further menu sections that also list this talent. */
+  alsoIn?: TalentSection[];
   name: string;
   /** Used in "Sobre …", "Por qué trabajar con …" and the CTAs; defaults to the first word of name. */
   shortName?: string;
   /** Omitted until the exact account is confirmed. */
   handle?: string;
   photo?: string; // real photo only; undefined shows a labelled upload slot
+  /** Defaults to the name. */
+  photoAlt?: L;
+  /** Crop from the top, for full-body photos whose face sits near the edge. */
+  photoTop?: boolean;
   featured?: boolean;
   categories: L[];
   intro: L;
@@ -98,7 +114,10 @@ export interface Talent {
   audienceNote?: L;
   audienceDecimals?: number;
   languages?: Share[];
-  socials: { platform: "Instagram" | "TikTok" | "Twitch"; url: string }[];
+  socials: {
+    platform: "Instagram" | "TikTok" | "Twitch" | "Facebook" | "YouTube" | "Kick";
+    url: string;
+  }[];
   videos?: FeaturedVideo[];
   sources?: { url: string; label: L }[];
   headline?: { value: string | number; label: L };
@@ -112,11 +131,12 @@ export interface Talent {
     title: L;
     note: L;
     age: AudienceShare[];
-    gender: AudienceShare[];
+    /** Omitted when not reported; its panel is then hidden. */
+    gender?: AudienceShare[];
     countries: AudienceShare[];
   }[];
   countries?: { flag: string; label: L; value: number }[];
-  pillars?: { title: L; text: L }[];
+  pillars?: { title: L; text?: L }[];
   pendingReview?: L[];
   /** Feeds the home totals, and the card unless `cardStats` is set. */
   keyStats: KeyStats;
@@ -125,7 +145,10 @@ export interface Talent {
   /** Big-number band right after the bio. */
   highlights?: Metric[];
   greeting?: L;
-  platformFollowers?: { platform: "TikTok" | "Instagram"; value: number }[];
+  platformFollowers?: {
+    platform: "TikTok" | "Instagram" | "Facebook" | "YouTube";
+    value: number;
+  }[];
   geo?: { title: L; text: L };
   pillarsIntro?: { title: L; text: L };
   pillarsNote?: L;
@@ -236,7 +259,7 @@ export const TALENTS: Talent[] = [
       ),
     },
     pillarsNote: l(
-      "2.9M visualizaciones en contenido de juegos y entretenimiento informado.",
+      "2,9M visualizaciones en contenido de juegos y entretenimiento informado.",
       "2.9M views on the reported games & entertainment content.",
     ),
     pitch: {
@@ -245,7 +268,7 @@ export const TALENTS: Talent[] = [
         "A creator who turns ideas into experiences.",
       ),
       text: l(
-        "Con una comunidad de aproximadamente 1.6 millones de seguidores entre TikTok e Instagram, Lua desarrolla contenido de lifestyle, entretenimiento, moda, beauty y experiencias. Su estilo combina storytelling, creatividad y formatos dinámicos para integrar marcas en historias que despiertan curiosidad y conectan con una audiencia joven.",
+        "Con una comunidad de aproximadamente 1,6 millones de seguidores entre TikTok e Instagram, Lua desarrolla contenido de lifestyle, entretenimiento, moda, beauty y experiencias. Su estilo combina storytelling, creatividad y formatos dinámicos para integrar marcas en historias que despiertan curiosidad y conectan con una audiencia joven.",
         "With a community of roughly 1.6 million followers across TikTok and Instagram, Lua creates lifestyle, entertainment, fashion, beauty and experience content. Her style blends storytelling, creativity and dynamic formats to integrate brands into stories that spark curiosity and connect with a young audience.",
       ),
       strengths: [
@@ -282,7 +305,7 @@ export const TALENTS: Talent[] = [
             value: "≈1.6M",
             label: l("Comunidad total aproximada", "Approximate total community"),
             note: l(
-              "Suma de seguidores (1.59M). Puede haber personas que sigan ambas cuentas.",
+              "Suma de seguidores (1,59M). Puede haber personas que sigan ambas cuentas.",
               "Sum of followers (1.59M). Some people may follow both accounts.",
             ),
           },
@@ -315,7 +338,7 @@ export const TALENTS: Talent[] = [
     age: {
       title: l("Distribución por edades", "Age distribution"),
       highlight: l(
-        "El 73.5% de la audiencia tiene entre 18 y 34 años.",
+        "El 73,5% de la audiencia tiene entre 18 y 34 años.",
         "73.5% of the audience is between 18 and 34.",
       ),
       items: [
@@ -376,7 +399,7 @@ export const TALENTS: Talent[] = [
         "Weaves the brand into a story, not a separate ad.",
       ),
       l(
-        "Comunidad grande y joven: el 73.5% tiene entre 18 y 34 años.",
+        "Comunidad grande y joven: el 73,5% tiene entre 18 y 34 años.",
         "Large, young community: 73.5% is aged 18–34.",
       ),
       l(
@@ -442,14 +465,14 @@ export const TALENTS: Talent[] = [
         "A community that connects with Argentina and Latin America.",
       ),
       text: l(
-        "El 42.7% de su audiencia está en Argentina, con presencia en México, Chile, Perú y Colombia.",
+        "El 42,7% de su audiencia está en Argentina, con presencia en México, Chile, Perú y Colombia.",
         "42.7% of his audience is in Argentina, with presence in Mexico, Chile, Peru and Colombia.",
       ),
     },
     pitch: {
       title: l("Humor urbano que la gente comparte.", "Urban humor people share."),
       text: l(
-        "Con más de 460K seguidores entre TikTok e Instagram, Spiky hace videos cortos de humor urbano y tendencias. Suma 26.4M de vistas mensuales en TikTok y le habla a una audiencia joven: el 79.9% tiene entre 18 y 34 años.",
+        "Con más de 460K seguidores entre TikTok e Instagram, Spiky hace videos cortos de humor urbano y tendencias. Suma 26,4M de vistas mensuales en TikTok y le habla a una audiencia joven: el 79,9% tiene entre 18 y 34 años.",
         "With 460K+ followers across TikTok and Instagram, Spiky makes short urban-humor and trend videos. He gets 26.4M monthly views on TikTok and speaks to a young audience: 79.9% is aged 18–34.",
       ),
       strengths: [
@@ -487,12 +510,12 @@ export const TALENTS: Talent[] = [
           {
             value: "26.4M",
             label: l("Vistas mensuales en TikTok", "Monthly TikTok views"),
-            note: l("14.1M espectadores únicos", "14.1M unique viewers"),
+            note: l("14,1M espectadores únicos", "14.1M unique viewers"),
           },
           {
             value: "8.5M",
             label: l("Vistas mensuales en Instagram", "Monthly Instagram views"),
-            note: l("8.2M no seguidores", "8.2M non-followers"),
+            note: l("8,2M no seguidores", "8.2M non-followers"),
           },
           { value: "2.4M+", label: l("Me gusta en TikTok (mensual)", "Monthly TikTok likes") },
         ],
@@ -501,7 +524,7 @@ export const TALENTS: Talent[] = [
     age: {
       title: l("Rango etario (TikTok)", "Age range (TikTok)"),
       highlight: l(
-        "El 79.9% de su audiencia en TikTok tiene entre 18 y 34 años.",
+        "El 79,9% de su audiencia en TikTok tiene entre 18 y 34 años.",
         "79.9% of his TikTok audience is between 18 and 34.",
       ),
       items: [
@@ -544,9 +567,9 @@ export const TALENTS: Talent[] = [
       },
     ],
     whyWork: [
-      l("26.4M de vistas mensuales en TikTok.", "26.4M monthly views on TikTok."),
+      l("26,4M de vistas mensuales en TikTok.", "26.4M monthly views on TikTok."),
       l(
-        "Audiencia joven: el 79.9% tiene entre 18 y 34 años.",
+        "Audiencia joven: el 79,9% tiene entre 18 y 34 años.",
         "Young audience: 79.9% is aged 18–34.",
       ),
       l(
@@ -555,7 +578,7 @@ export const TALENTS: Talent[] = [
       ),
     ],
     skills: [
-      l("Humor", "Humor"),
+      l("Humor", "Comedy"),
       l("Lectura de tendencias", "Trend spotting"),
       l("Formato corto", "Short-form"),
       l("Alcance a no seguidores", "Reach beyond followers"),
@@ -608,14 +631,14 @@ export const TALENTS: Talent[] = [
     geo: {
       title: l("Una comunidad con base en Argentina.", "A community rooted in Argentina."),
       text: l(
-        "El 55.3% de su audiencia está en Argentina; también lo siguen desde España, México, Perú y Chile.",
+        "El 55,3% de su audiencia está en Argentina; también lo siguen desde España, México, Perú y Chile.",
         "55.3% of his audience is in Argentina; he's also followed from Spain, Mexico, Peru and Chile.",
       ),
     },
     pitch: {
       title: l("Experimentos sociales que nadie espera.", "Social experiments nobody sees coming."),
       text: l(
-        "FelBuck_ hace entretenimiento y experimentos sociales en la calle. Suma 21.3M de vistas mensuales entre TikTok e Instagram, con una audiencia equilibrada entre mujeres y hombres, y formatos donde la marca forma parte de la dinámica.",
+        "FelBuck_ hace entretenimiento y experimentos sociales en la calle. Suma 21,3M de vistas mensuales entre TikTok e Instagram, con una audiencia equilibrada entre mujeres y hombres, y formatos donde la marca forma parte de la dinámica.",
         "FelBuck_ makes entertainment and street social experiments. He reaches 21.3M monthly views across TikTok and Instagram, with an audience balanced between women and men, and formats where the brand is part of the game.",
       ),
       strengths: [
@@ -663,7 +686,7 @@ export const TALENTS: Talent[] = [
     age: {
       title: l("Rango etario (TikTok)", "Age range (TikTok)"),
       highlight: l(
-        "El 80.1% de su audiencia en TikTok tiene entre 18 y 34 años.",
+        "El 80,1% de su audiencia en TikTok tiene entre 18 y 34 años.",
         "80.1% of his TikTok audience is between 18 and 34.",
       ),
       items: [
@@ -718,7 +741,7 @@ export const TALENTS: Talent[] = [
     ],
     whyWork: [
       l(
-        "11.7M de vistas mensuales en Instagram, sobre todo en Reels.",
+        "11,7M de vistas mensuales en Instagram, sobre todo en Reels.",
         "11.7M monthly views on Instagram, mostly on Reels.",
       ),
       l(
@@ -748,7 +771,7 @@ export const TALENTS: Talent[] = [
       l("Audiencia Italia", "Italian audience"),
     ],
     intro: l(
-      "Soy creador italiano y le hablo a una comunidad adulta que no para de crecer: +11.6M de visualizaciones en 30 días.",
+      "Soy creador italiano y le hablo a una comunidad adulta que no para de crecer: +11,6M de visualizaciones en 30 días.",
       "I'm an Italian creator speaking to a fast-growing adult community: 11.6M+ views in 30 days.",
     ),
     location: l("Italia", "Italy"),
@@ -784,14 +807,14 @@ export const TALENTS: Talent[] = [
     geo: {
       title: l("Una puerta directa al mercado italiano.", "A direct door to the Italian market."),
       text: l(
-        "El 93.3% de su audiencia está en Italia y el 93.9% habla italiano.",
+        "El 93,3% de su audiencia está en Italia y el 93,9% habla italiano.",
         "93.3% of his audience is in Italy and 93.9% speaks Italian.",
       ),
     },
     pitch: {
       title: l("Alcance viral en Italia.", "Viral reach in Italy."),
       text: l(
-        "Goddermann le habla a una comunidad italiana, masculina y adulta. Con menos de 50K seguidores alcanzó 11.6M de visualizaciones en 30 días, 11M solo en Reels.",
+        "Goddermann le habla a una comunidad italiana, masculina y adulta. Con menos de 50K seguidores alcanzó 11,6M de visualizaciones en 30 días, 11M solo en Reels.",
         "Goddermann speaks to an Italian, male, adult community. With under 50K followers he reached 11.6M views in 30 days, 11M from Reels alone.",
       ),
       strengths: [
@@ -825,7 +848,7 @@ export const TALENTS: Talent[] = [
           {
             value: "48.762",
             label: l("Seguidores totales", "Total followers"),
-            note: l("+18.7% en 30 días", "+18.7% in 30 days"),
+            note: l("+18,7% en 30 días", "+18.7% in 30 days"),
           },
           { value: "+7.687", label: l("Crecimiento neto de seguidores", "Net follower growth") },
           { value: "93.9%", label: l("Audiencia de habla italiana", "Italian-speaking audience") },
@@ -863,17 +886,17 @@ export const TALENTS: Talent[] = [
         "I'm Goddermann, an Italian content creator. My community is mostly Italian, male and adult, and it relates to what I share.",
       ),
       l(
-        "Mi alcance va mucho más allá de mis seguidores: 11.6M de visualizaciones en un mes con menos de 50K seguidores, impulsado por Reels.",
+        "Mi alcance va mucho más allá de mis seguidores: 11,6M de visualizaciones en un mes con menos de 50K seguidores, impulsado por Reels.",
         "My reach goes far beyond my followers: 11.6M views in one month with under 50K followers, driven by Reels.",
       ),
     ],
     whyWork: [
       l(
-        "Alcance viral: 11.6M de visualizaciones en 30 días, 11M en Reels.",
+        "Alcance viral: 11,6M de visualizaciones en 30 días, 11M en Reels.",
         "Viral reach: 11.6M views in 30 days, 11M from Reels.",
       ),
       l(
-        "Comunidad en crecimiento: +18.7% de seguidores en el último mes.",
+        "Comunidad en crecimiento: +18,7% de seguidores en el último mes.",
         "Growing community: +18.7% followers in the last month.",
       ),
       l(
@@ -939,14 +962,14 @@ export const TALENTS: Talent[] = [
     geo: {
       title: l("Una comunidad hispanohablante.", "A Spanish-speaking community."),
       text: l(
-        "El 98.6% de su audiencia habla español y la mitad está en Argentina; también lo siguen desde México, Chile, España y Colombia.",
+        "El 98,6% de su audiencia habla español y la mitad está en Argentina; también lo siguen desde México, Chile, España y Colombia.",
         "98.6% of his audience speaks Spanish and half is in Argentina; he's also followed from Mexico, Chile, Spain and Colombia.",
       ),
     },
     pitch: {
       title: l("Alcance más allá de sus seguidores.", "Reach beyond his followers."),
       text: l(
-        "Lowkey Santo crea contenido en Instagram y TikTok para una comunidad de 52.812 seguidores. En Instagram, el 96.6% del alcance llega a personas que todavía no lo siguen.",
+        "Lowkey Santo crea contenido en Instagram y TikTok para una comunidad de 52.812 seguidores. En Instagram, el 96,6% del alcance llega a personas que todavía no lo siguen.",
         "Lowkey Santo creates content on Instagram and TikTok for a community of 52,812 followers. On Instagram, 96.6% of his reach goes to people who don't follow him yet.",
       ),
       strengths: [
@@ -1853,7 +1876,7 @@ export const TALENTS: Talent[] = [
     reportedDec2026: true,
     hideEmptyVideos: true,
     categories: [
-      l("Humor", "Humor"),
+      l("Humor", "Comedy"),
       l("Entretenimiento", "Entertainment"),
       l("Vida cotidiana", "Everyday life"),
     ],
@@ -2203,7 +2226,7 @@ export const TALENTS: Talent[] = [
     reportedDec2026: true,
     hideEmptyVideos: true,
     categories: [
-      l("Humor", "Humor"),
+      l("Humor", "Comedy"),
       l("Entretenimiento", "Entertainment"),
       l("Vida cotidiana", "Everyday life"),
     ],
@@ -2482,7 +2505,7 @@ export const TALENTS: Talent[] = [
       ),
     ],
     skills: [
-      l("Humor", "Humor"),
+      l("Humor", "Comedy"),
       l("Reels e historias", "Reels & Stories"),
       l("Alcance a no seguidores", "Reach beyond followers"),
     ],
@@ -3230,6 +3253,1389 @@ export const TALENTS: Talent[] = [
       l("Empresarios y profesionales", "Business owners & professionals"),
     ],
   },
+  // PENDIENTE (interno, no se publica): principales países, video destacado, TikTok y otras redes.
+  {
+    slug: "eliana-jorge",
+    section: "beauty",
+    alsoIn: ["humor"],
+    photo: elianaImg,
+    photoAlt: l(
+      "Eliana Jorge, actriz y creadora de contenido",
+      "Eliana Jorge, actress and content creator",
+    ),
+    photoTop: true,
+    name: "Eliana Jorge",
+    handle: "@eligj",
+    location: l("Buenos Aires, Argentina", "Buenos Aires, Argentina"),
+    reportedDec2026: true,
+    hideEmptyVideos: true,
+    categories: [
+      l("Lifestyle", "Lifestyle"),
+      l("Humor", "Comedy"),
+      l("Moda", "Fashion"),
+      l("Beauty", "Beauty"),
+      l("Viajes", "Travel"),
+      l("Gastronomía", "Food"),
+    ],
+    intro: l(
+      "Actriz y creadora de contenido. Lifestyle, humor y moda desde Buenos Aires.",
+      "Actress and content creator. Lifestyle, humor and fashion from Buenos Aires.",
+    ),
+    bio: [
+      l(
+        "Eliana es actriz, influencer y creadora de contenido. En Instagram combina humor y lifestyle con moda, beauty, viajes y gastronomía, para una comunidad de casi 110 mil seguidores.",
+        "Eliana is an actress, influencer and content creator. On Instagram she combines humor and lifestyle with fashion, beauty, travel and food, for a community of nearly 110,000 followers.",
+      ),
+    ],
+    socials: [{ platform: "Instagram", url: "https://www.instagram.com/eligj/" }],
+    // Instagram, 15 Nov – 14 Dec 2026 (30 days).
+    keyStats: {
+      followers: 109963,
+      followersPrefix: "≈",
+      monthlyViews: 1542536,
+      viewsApprox: true,
+    },
+    highlights: [
+      { value: 109963, label: l("seguidores en Instagram", "Instagram followers") },
+      {
+        value: 1542536,
+        format: "compact",
+        prefix: "≈",
+        label: l("visualizaciones en Instagram · 30 días", "Instagram views · 30 days"),
+      },
+      {
+        value: 110.7,
+        format: "percent",
+        prefix: "+",
+        label: l("visualizaciones vs. período anterior", "views vs. previous period"),
+      },
+      {
+        value: 80.8,
+        format: "percent",
+        label: l("audiencia de 35 años o más", "audience aged 35 or older"),
+      },
+    ],
+    groups: [
+      {
+        title: l("Instagram", "Instagram"),
+        period: l("15 nov – 14 dic 2026 · 30 días", "Nov 15 – Dec 14, 2026 · 30 days"),
+        metrics: [
+          { value: 109963, label: l("Seguidores", "Followers") },
+          { value: 875, prefix: "+", label: l("Seguidores netos", "Net followers") },
+          {
+            value: 1542536,
+            label: l("Visualizaciones", "Views"),
+            note: l("+110,7% vs. período anterior", "+110.7% vs. previous period"),
+          },
+          {
+            value: 927855,
+            label: l("Espectadores", "Viewers"),
+            note: l("+132,0% vs. período anterior", "+132.0% vs. previous period"),
+          },
+          {
+            value: 1500000,
+            format: "compact",
+            prefix: "≈",
+            label: l("Vistas de Reels", "Reels views"),
+          },
+          {
+            value: 67000,
+            format: "compact",
+            prefix: "≈",
+            label: l("Vistas de Historias", "Stories views"),
+          },
+          {
+            value: 7000,
+            format: "compact",
+            prefix: "≈",
+            label: l("Vistas de publicaciones", "Post views"),
+          },
+          {
+            value: 68000,
+            format: "compact",
+            prefix: "≈",
+            label: l("Interacciones en Reels", "Reels interactions"),
+          },
+          {
+            value: 1500,
+            format: "compact",
+            prefix: "≈",
+            label: l("Interacciones en Historias", "Stories interactions"),
+          },
+          {
+            value: 2800,
+            format: "compact",
+            prefix: "≈",
+            label: l("Visitas al perfil", "Profile visits"),
+          },
+        ],
+      },
+    ],
+    audienceDecimals: 1,
+    audienceNote: l("Datos de audiencia de Instagram.", "Instagram audience data."),
+    age: {
+      title: l("Rango etario (Instagram)", "Age range (Instagram)"),
+      highlight: l(
+        "El 80,8% de su audiencia tiene 35 años o más.",
+        "80.8% of her audience is 35 or older.",
+      ),
+      items: [
+        { label: l("13–17 años", "13–17"), value: 0.6 },
+        { label: l("18–24 años", "18–24"), value: 3.4 },
+        { label: l("25–34 años", "25–34"), value: 15.1 },
+        { label: l("35–44 años", "35–44"), value: 23.9 },
+        { label: l("45–54 años", "45–54"), value: 25.3 },
+        { label: l("55–64 años", "55–64"), value: 18.7 },
+        { label: l("65 años o más", "65+"), value: 12.9 },
+      ],
+    },
+    gender: {
+      items: [
+        { label: l("Mujeres", "Women"), value: 55.8 },
+        { label: l("Hombres", "Men"), value: 44.2 },
+      ],
+    },
+    languages: [{ label: l("Español", "Spanish"), value: 96.3 }],
+    pillars: [
+      { title: l("Lifestyle", "Lifestyle") },
+      { title: l("Humor", "Humor") },
+      { title: l("Moda y beauty", "Fashion and beauty") },
+      { title: l("Viajes y gastronomía", "Travel and food") },
+    ],
+    whyWork: [
+      l(
+        "Público adulto: el 80,8% de su audiencia tiene 35 años o más.",
+        "Adult audience: 80.8% of her audience is 35 or older.",
+      ),
+      l(
+        "Alcance en crecimiento: 1,5M de visualizaciones en 30 días, un 110,7% más que en el período anterior.",
+        "Growing reach: 1.5M views in 30 days, up 110.7% on the previous period.",
+      ),
+      l(
+        "Versatilidad: es actriz y trabaja varias temáticas, así que puede adaptarse a marcas de distintos rubros.",
+        "Versatility: she is an actress who covers several topics, so she can adapt to brands in different industries.",
+      ),
+    ],
+    skills: [],
+  },
+  // PENDIENTE (interno, no se publica): video destacado y vistas de TikTok, Facebook y YouTube.
+  // Marcas de su media kit, para cuando exista un bloque de marcas: KFC, Holafly, Medifé,
+  // Hollyland, Sweatcoin, Godoy Cruz, Mendoza Turismo, Cinemacenter.
+  {
+    slug: "kenta",
+    section: "entertainment",
+    photo: kentaImg,
+    photoAlt: l("Kenta, creador de contenido", "Kenta, content creator"),
+    name: "Kenta",
+    handle: "@soykenta",
+    location: l("Mendoza, Argentina", "Mendoza, Argentina"),
+    reportedDec2026: true,
+    hideEmptyVideos: true,
+    categories: [
+      l("Entrevistas callejeras", "Street interviews"),
+      l("Juegos y desafíos", "Games and challenges"),
+      l("Viajes", "Travel"),
+      l("Entretenimiento", "Entertainment"),
+    ],
+    intro: l(
+      "Entrevistas, juegos y desafíos en la calle, con gente real. De Mendoza al mundo.",
+      "Street interviews, games and challenges with real people. From Mendoza to the world.",
+    ),
+    bio: [
+      l(
+        "Ramiro, más conocido como Kenta, es un creador de contenido mendocino que recorre distintos países. Hace entrevistas callejeras, juegos y desafíos con personas reales, e integra a las marcas como parte del premio, del desafío o de la experiencia.",
+        "Ramiro, better known as Kenta, is a content creator from Mendoza, Argentina, who travels to different countries. He films street interviews, games and challenges with real people, and makes brands part of the prize, the challenge or the experience.",
+      ),
+    ],
+    socials: [
+      { platform: "Instagram", url: "https://www.instagram.com/soykenta" },
+      { platform: "Facebook", url: "https://www.facebook.com/share/1DNk2YPSxn/" },
+      { platform: "TikTok", url: "https://www.tiktok.com/@soy.kenta" },
+      { platform: "YouTube", url: "https://www.youtube.com/@kentavlogss" },
+    ],
+    // Followers = Instagram 666K + Facebook 167K + TikTok 65.6K + YouTube 2.58K (may include
+    // people following several accounts). Views: Instagram only, 30 days.
+    keyStats: { followers: 901180, followersPrefix: "≈", monthlyViews: 27000000 },
+    highlights: [
+      {
+        value: 666000,
+        format: "compact",
+        label: l("seguidores en Instagram", "Instagram followers"),
+      },
+      {
+        value: 27000000,
+        format: "compact",
+        label: l("visualizaciones en Instagram · 30 días", "Instagram views · 30 days"),
+      },
+      {
+        value: 511000,
+        format: "compact",
+        label: l("interacciones en Instagram", "Instagram interactions"),
+      },
+      {
+        value: 72,
+        format: "percent",
+        label: l("audiencia de 18 a 44 años", "audience aged 18–44"),
+      },
+    ],
+    platformFollowers: [
+      { platform: "Instagram", value: 666000 },
+      { platform: "Facebook", value: 167000 },
+      { platform: "TikTok", value: 65600 },
+      { platform: "YouTube", value: 2580 },
+    ],
+    groups: [
+      {
+        title: l("Instagram", "Instagram"),
+        period: l("Media kit · dic 2026", "Media kit · Dec 2026"),
+        metrics: [
+          { value: 666000, format: "compact", label: l("Seguidores", "Followers") },
+          {
+            value: 27000000,
+            format: "compact",
+            label: l("Visualizaciones · 30 días", "Views · 30 days"),
+          },
+          { value: 4300000, format: "compact", label: l("Espectadores", "Viewers") },
+          { value: 511000, format: "compact", label: l("Interacciones", "Interactions") },
+          {
+            value: 36.9,
+            format: "percent",
+            label: l("Vistas de no seguidores", "Views from non-followers"),
+          },
+        ],
+      },
+    ],
+    audienceDecimals: 1,
+    age: {
+      title: l("Rango etario", "Age range"),
+      highlight: l(
+        "El 72% de su audiencia tiene entre 18 y 44 años.",
+        "72% of his audience is aged 18 to 44.",
+      ),
+      items: [
+        { label: l("13–17 años", "13–17"), value: 8.2 },
+        { label: l("18–24 años", "18–24"), value: 16.2 },
+        { label: l("25–34 años", "25–34"), value: 30.5 },
+        { label: l("35–44 años", "35–44"), value: 25.3 },
+        { label: l("45–54 años", "45–54"), value: 13.4 },
+        { label: l("55–64 años", "55–64"), value: 4.8 },
+        { label: l("65 años o más", "65+"), value: 1.7 },
+      ],
+    },
+    gender: {
+      items: [
+        { label: l("Hombres", "Men"), value: 50.6 },
+        { label: l("Mujeres", "Women"), value: 49.4 },
+      ],
+    },
+    countries: [
+      { flag: "🇦🇷", label: l("Argentina", "Argentina"), value: 55.6 },
+      { flag: "🇨🇱", label: l("Chile", "Chile"), value: 6.7 },
+      { flag: "🇪🇸", label: l("España", "Spain"), value: 5.4 },
+      { flag: "🇻🇪", label: l("Venezuela", "Venezuela"), value: 4.9 },
+      { flag: "🇲🇽", label: l("México", "Mexico"), value: 4 },
+    ],
+    languages: [{ label: l("Español", "Spanish"), value: 89 }],
+    pillars: [
+      { title: l("Entrevistas callejeras", "Street interviews") },
+      { title: l("Juegos y desafíos", "Games and challenges") },
+      { title: l("Viajes", "Travel") },
+      { title: l("Experiencias con marcas", "Brand experiences") },
+    ],
+    whyWork: [
+      l(
+        "Gran alcance mensual: 27M de visualizaciones y 4,3M de espectadores en Instagram en 30 días.",
+        "Strong monthly reach: 27M views and 4.3M viewers on Instagram in 30 days.",
+      ),
+      l(
+        "Comunidad activa: 511K interacciones en Instagram.",
+        "Active community: 511K interactions on Instagram.",
+      ),
+      l(
+        "Audiencia equilibrada: 50,6% hombres y 49,4% mujeres, con un 72% entre 18 y 44 años.",
+        "Balanced audience: 50.6% men and 49.4% women, with 72% aged 18 to 44.",
+      ),
+    ],
+    skills: [],
+  },
+  // PENDIENTE (interno, no se publica): principales países y seguidores de TikTok y Facebook.
+  // Su TikTok es @fukstv_ (con guion bajo final): @fukstv en TikTok es de otra persona.
+  {
+    slug: "fukstv",
+    section: "sports",
+    photo: fuksImg,
+    photoAlt: l(
+      "FuksTV, periodista deportivo y creador de contenido",
+      "FuksTV, sports journalist and content creator",
+    ),
+    name: "FuksTV",
+    handle: "@fukstv",
+    location: l("Buenos Aires, Argentina", "Buenos Aires, Argentina"),
+    reportedDec2026: true,
+    categories: [
+      l("Fútbol", "Football"),
+      l("Periodismo deportivo", "Sports journalism"),
+      l("Entrevistas", "Interviews"),
+      l("Reacciones", "Reactions"),
+    ],
+    intro: l(
+      "La voz de los hinchas, en la puerta de la cancha. Entrevistas y reacciones del fútbol argentino.",
+      "The voice of the fans, right outside the stadium. Interviews and reactions from Argentine football.",
+    ),
+    bio: [
+      l(
+        "FuksTV es un periodista deportivo de Buenos Aires. Entrevista a hinchas en la puerta de la cancha y a personalidades del fútbol argentino. Publica reels todos los días en Instagram y reacciones largas en YouTube después de los partidos.",
+        "FuksTV is a sports journalist from Buenos Aires. He interviews fans outside stadiums and well-known figures in Argentine football. He posts reels every day on Instagram and longer reaction videos on YouTube after matches.",
+      ),
+    ],
+    socials: [
+      { platform: "Instagram", url: "https://www.instagram.com/fukstv/" },
+      { platform: "YouTube", url: "https://www.youtube.com/@Fuks_Tv" },
+      { platform: "TikTok", url: "https://www.tiktok.com/@fukstv_" },
+      { platform: "Kick", url: "https://kick.com/fukstv" },
+    ],
+    videos: [
+      {
+        title: l(
+          "Boca vs San Lorenzo, su reel más visto",
+          "Boca vs San Lorenzo, his most-watched reel",
+        ),
+        platform: "Instagram",
+        url: "https://www.instagram.com/reel/Ddhi61CsTe0/",
+        embedUrl: "https://www.instagram.com/reel/Ddhi61CsTe0/embed",
+        sourceUrl: "https://www.instagram.com/reel/Ddhi61CsTe0/",
+      },
+    ],
+    // Followers = Instagram 22.8K + YouTube 2.39K, rounded down. Views = Instagram 18.4M +
+    // TikTok 1.9M + YouTube 489K; Facebook's 4.0M is left out because Instagram's figure
+    // already includes reels shared there.
+    keyStats: {
+      followers: 25000,
+      followersPrefix: "+",
+      monthlyViews: 20789000,
+      viewsApprox: true,
+    },
+    highlights: [
+      {
+        value: 18400000,
+        format: "compact",
+        label: l("visualizaciones en Instagram · 30 días", "Instagram views · 30 days"),
+      },
+      {
+        value: 96,
+        format: "percent",
+        label: l(
+          "de las vistas de Instagram, de no seguidores",
+          "of Instagram views from non-followers",
+        ),
+      },
+      {
+        value: 3800000,
+        format: "compact",
+        label: l("reproducciones de su reel más visto", "plays on his most-watched reel"),
+      },
+      { value: 84, format: "percent", label: l("audiencia masculina", "male audience") },
+    ],
+    platformFollowers: [
+      { platform: "Instagram", value: 22800 },
+      { platform: "YouTube", value: 2390 },
+    ],
+    groups: [
+      {
+        title: l("Instagram", "Instagram"),
+        metrics: [
+          {
+            value: 18400000,
+            format: "compact",
+            label: l("Visualizaciones", "Views"),
+            note: l(
+              "30 días al 4 nov 2026. Incluye reels compartidos en Facebook.",
+              "30 days to Nov 4, 2026. Includes reels shared on Facebook.",
+            ),
+          },
+          {
+            value: 3400000,
+            format: "compact",
+            label: l("Cuentas alcanzadas", "Accounts reached"),
+            note: l("30 días al 15 oct 2026", "30 days to Oct 15, 2026"),
+          },
+          {
+            value: 509000,
+            format: "compact",
+            label: l("Interacciones", "Interactions"),
+            note: l("30 días al 15 oct 2026", "30 days to Oct 15, 2026"),
+          },
+          {
+            value: 96,
+            format: "percent",
+            label: l("Vistas de no seguidores", "Views from non-followers"),
+            note: l("30 días al 15 oct 2026", "30 days to Oct 15, 2026"),
+          },
+          {
+            value: 4900,
+            format: "compact",
+            prefix: "+",
+            label: l("Seguidores nuevos", "New followers"),
+            note: l("20 sep – 19 oct 2026", "Sep 20 – Oct 19, 2026"),
+          },
+        ],
+      },
+      {
+        title: l("Reel más visto · Boca vs San Lorenzo", "Most-watched reel · Boca vs San Lorenzo"),
+        period: l("20 sep 2026", "Sep 20, 2026"),
+        metrics: [
+          { value: 3800000, format: "compact", label: l("Reproducciones", "Plays") },
+          { value: 76800, format: "compact", label: l("Me gusta", "Likes") },
+          { value: 10900, format: "compact", label: l("Comentarios", "Comments") },
+          { value: 26500, format: "compact", label: l("Compartidos", "Shares") },
+        ],
+      },
+      {
+        title: l("YouTube, TikTok y Facebook", "YouTube, TikTok & Facebook"),
+        metrics: [
+          {
+            value: 489000,
+            format: "compact",
+            label: l("Vistas en YouTube", "YouTube views"),
+            note: l("20 sep – 17 oct 2026 · 28 días", "Sep 20 – Oct 17, 2026 · 28 days"),
+          },
+          {
+            value: 164000,
+            format: "compact",
+            label: l("Vistas de su video más visto en YouTube", "Views on his top YouTube video"),
+            note: l("Al 20 oct 2026", "As of Oct 20, 2026"),
+          },
+          {
+            value: 1900000,
+            format: "compact",
+            label: l("Vistas en TikTok", "TikTok views"),
+            note: l(
+              "Videos publicados del 20 sep al 17 oct 2026",
+              "Videos posted Sep 20 – Oct 17, 2026",
+            ),
+          },
+          {
+            value: 4000000,
+            format: "compact",
+            label: l("Vistas en Facebook", "Facebook views"),
+            note: l(
+              "17 sep – 14 oct 2026. No se suman al total mensual.",
+              "Sep 17 – Oct 14, 2026. Not added to the monthly total.",
+            ),
+          },
+        ],
+      },
+    ],
+    audienceDecimals: 1,
+    audienceNote: l("Datos de seguidores de Instagram.", "Instagram follower data."),
+    age: {
+      title: l("Rango etario (Instagram)", "Age range (Instagram)"),
+      highlight: l(
+        "El 52% de su audiencia tiene entre 25 y 44 años.",
+        "52% of his audience is aged 25 to 44.",
+      ),
+      items: [
+        { label: l("18–24 años", "18–24"), value: 13.7 },
+        { label: l("25–34 años", "25–34"), value: 26.2 },
+        { label: l("35–44 años", "35–44"), value: 25.9 },
+        { label: l("45–54 años", "45–54"), value: 16.9 },
+        { label: l("55–64 años", "55–64"), value: 9.5 },
+        { label: l("65 años o más", "65+"), value: 7.8 },
+      ],
+    },
+    gender: {
+      items: [
+        { label: l("Hombres", "Men"), value: 84 },
+        { label: l("Mujeres", "Women"), value: 16 },
+      ],
+    },
+    pillars: [
+      { title: l("Entrevistas a hinchas", "Fan interviews") },
+      { title: l("Reacciones después de los partidos", "Post-match reactions") },
+      { title: l("Personalidades del fútbol", "Football personalities") },
+      { title: l("Streams", "Streams") },
+    ],
+    whyWork: [
+      l(
+        "Alcance que supera a su comunidad: 18,4M de visualizaciones en Instagram en 30 días, y el 96% de las vistas llega de no seguidores.",
+        "Reach beyond his community: 18.4M Instagram views in 30 days, with 96% of views coming from non-followers.",
+      ),
+      l(
+        "Contenido que se comparte: su reel más visto llegó a 3,8M de reproducciones y 26,5K compartidos.",
+        "Content people share: his most-watched reel reached 3.8M plays and 26.5K shares.",
+      ),
+      l(
+        "Público futbolero definido: 84% hombres, con un 52% entre 25 y 44 años.",
+        "A clear football audience: 84% men, with 52% aged 25 to 44.",
+      ),
+    ],
+    skills: [
+      l("Reels patrocinados", "Sponsored reels"),
+      l("Reels en colaboración", "Collab reels"),
+      l("Historias con link", "Stories with link"),
+      l("Integración en YouTube", "YouTube integrations"),
+    ],
+  },
+  // PENDIENTE (interno, no se publica): audiencia (edad, género y países) y TikTok.
+  // Su Instagram está en privado: no agregarlo.
+  {
+    slug: "max-asmr",
+    section: "entertainment",
+    photo: maxImg,
+    photoAlt: l(
+      "Max ASMR, youtuber y profesor de matemática",
+      "Max ASMR, YouTuber and math teacher",
+    ),
+    name: "Max ASMR",
+    handle: "@maxasmr7",
+    location: l("Argentina", "Argentina"),
+    reportedDec2026: true,
+    categories: [
+      l("ASMR", "ASMR"),
+      l("Matemática", "Math"),
+      l("Videojuegos", "Gaming"),
+      l("Streaming", "Streaming"),
+    ],
+    intro: l(
+      "ASMR rápido, videojuegos y matemática, con el estilo cercano de un profe argentino.",
+      "Fast ASMR, gaming and math, with the friendly style of an Argentine teacher.",
+    ),
+    bio: [
+      l(
+        "Maxi es youtuber, streamer y profesor de matemática. En Max ASMR combina ASMR rápido con videojuegos, educación y momentos de la vida cotidiana. Creó el canal en 2020 y hoy tiene una comunidad de 123 mil suscriptores.",
+        "Maxi is a YouTuber, streamer and math teacher. On Max ASMR he combines fast ASMR with gaming, education and everyday life. He created the channel in 2020 and now has a community of 123,000 subscribers.",
+      ),
+    ],
+    socials: [{ platform: "YouTube", url: "https://www.youtube.com/@maxasmr7" }],
+    videos: [
+      {
+        title: l(
+          "ASMR explicándote MATEMÁTICAS | el profe max",
+          "ASMR explicándote MATEMÁTICAS | el profe max",
+        ),
+        platform: "YouTube",
+        url: "https://www.youtube.com/watch?v=N1-Y4fK1sQg",
+        sourceUrl: "https://www.youtube.com/watch?v=N1-Y4fK1sQg",
+      },
+    ],
+    // YouTube only; monthly views are the average the creator reported.
+    keyStats: { followers: 123000, monthlyViews: 500000, viewsApprox: true },
+    cardStats: [
+      {
+        value: 123000,
+        format: "compact",
+        label: l("Suscrip\u00adtores en YouTube", "YouTube subscribers"),
+      },
+      {
+        value: 500000,
+        format: "compact",
+        prefix: "≈",
+        label: l("Vistas por mes en YouTube", "YouTube views per month"),
+      },
+    ],
+    highlights: [
+      {
+        value: 123000,
+        format: "compact",
+        label: l("suscriptores en YouTube", "YouTube subscribers"),
+      },
+      {
+        value: 500000,
+        format: "compact",
+        prefix: "≈",
+        label: l("visualizaciones por mes en YouTube", "YouTube views per month"),
+      },
+      {
+        value: 23000000,
+        format: "compact",
+        label: l("visualizaciones totales del canal", "total channel views"),
+      },
+      {
+        value: 939000,
+        format: "compact",
+        label: l("vistas de su video más visto", "views on his most-watched video"),
+      },
+    ],
+    groups: [
+      {
+        title: l("YouTube", "YouTube"),
+        period: l("Diciembre 2026", "December 2026"),
+        metrics: [
+          { value: 123000, format: "compact", label: l("Suscriptores", "Subscribers") },
+          {
+            value: 500000,
+            format: "compact",
+            prefix: "≈",
+            label: l("Visualizaciones mensuales", "Monthly views"),
+            note: l("Promedio", "Average"),
+          },
+          {
+            value: 23000000,
+            format: "compact",
+            label: l("Visualizaciones totales del canal", "Total channel views"),
+          },
+          {
+            value: 939000,
+            format: "compact",
+            label: l("Vistas del video más visto", "Views on the most-watched video"),
+          },
+          {
+            value: 367000,
+            format: "compact",
+            label: l("Vistas del video destacado", "Views on the featured video"),
+            note: l("ASMR matemático, al 21 dic 2026", "Math ASMR, as of Dec 21, 2026"),
+          },
+        ],
+      },
+    ],
+    pillars: [
+      { title: l("ASMR rápido", "Fast ASMR") },
+      { title: l("ASMR matemático", "Math ASMR") },
+      { title: l("Videojuegos", "Gaming") },
+      { title: l("Vida cotidiana", "Everyday life") },
+    ],
+    whyWork: [
+      l(
+        "Comunidad consolidada: 123K suscriptores y 23M de visualizaciones totales en YouTube.",
+        "Established community: 123K subscribers and 23M total views on YouTube.",
+      ),
+      l(
+        "Un perfil distinto: es profesor de matemática, y sus videos de ASMR matemático están entre los más vistos del canal.",
+        "A distinctive profile: he is a math teacher, and his math ASMR videos are among the most watched on the channel.",
+      ),
+      l(
+        "Integración natural: puede sumar a la marca con menciones, uso del producto, reseñas, unboxings y presencia en vivo.",
+        "Natural integration: he can feature brands through mentions, product use, reviews, unboxings and live streams.",
+      ),
+    ],
+    skills: [
+      l("Integración en videos", "Video integrations"),
+      l("Reseñas y unboxings", "Reviews and unboxings"),
+      l("Contenido corto", "Short-form content"),
+      l("Presencia en streams", "Live stream presence"),
+    ],
+  },
+  {
+    slug: "lucho-x-argentina",
+    section: "travel",
+    photo: luchoImg,
+    photoAlt: l(
+      "Lucho x Argentina, creador de contenido de viajes",
+      "Lucho x Argentina, travel content creator",
+    ),
+    name: "Lucho x Argentina",
+    handle: "@luchoxargentina",
+    location: l("Argentina", "Argentina"),
+    reportedDec2026: true,
+    categories: [
+      l("Viajes", "Travel"),
+      l("Turismo", "Tourism"),
+      l("Escapadas", "Getaways"),
+      l("Cultura argentina", "Argentine culture"),
+    ],
+    intro: l(
+      "Viajes, escapadas y tradiciones para descubrir la Argentina real.",
+      "Trips, getaways and traditions to discover the real Argentina.",
+    ),
+    bio: [
+      l(
+        "Lucho Couso es creador de contenido de viajes. Recorre la Argentina para mostrar paisajes, escapadas de fin de semana, tradiciones y la cultura de cada pueblo, con videos cortos en Instagram y TikTok y recorridos más largos en YouTube.",
+        "Lucho Couso is a travel content creator. He travels around Argentina to show landscapes, weekend getaways, traditions and the culture of each town, with short videos on Instagram and TikTok and longer trips on YouTube.",
+      ),
+    ],
+    // TikTok is @luchoporargentina ("por"); @luchoxargentina there is not his account.
+    socials: [
+      { platform: "Instagram", url: "https://www.instagram.com/luchoxargentina/" },
+      { platform: "TikTok", url: "https://www.tiktok.com/@luchoporargentina" },
+      { platform: "YouTube", url: "https://www.youtube.com/@luchoxargentina" },
+    ],
+    videos: [
+      {
+        title: l(
+          "Caminé 57 KM a LUJÁN por una PROMESA | Mi PEREGRINACIÓN",
+          "Caminé 57 KM a LUJÁN por una PROMESA | Mi PEREGRINACIÓN",
+        ),
+        platform: "YouTube",
+        url: "https://www.youtube.com/watch?v=NmgbnlfHfVI",
+        sourceUrl: "https://www.youtube.com/watch?v=NmgbnlfHfVI",
+      },
+    ],
+    // Followers = Instagram 95,165 + TikTok 17,099 + YouTube 1.15K. Views = Instagram 162,102
+    // (30 days) + TikTok 63.5K + YouTube 10.3K (28 days).
+    keyStats: {
+      followers: 113414,
+      followersPrefix: "≈",
+      monthlyViews: 235902,
+      viewsApprox: true,
+    },
+    highlights: [
+      { value: 95165, label: l("seguidores en Instagram", "Instagram followers") },
+      {
+        value: 162102,
+        label: l("visualizaciones en Instagram · 30 días", "Instagram views · 30 days"),
+      },
+      {
+        value: 63500,
+        format: "compact",
+        label: l("visualizaciones en TikTok · 28 días", "TikTok views · 28 days"),
+      },
+      {
+        value: 95.7,
+        format: "percent",
+        label: l(
+          "de su audiencia de Instagram, en Argentina",
+          "of his Instagram audience in Argentina",
+        ),
+      },
+    ],
+    platformFollowers: [
+      { platform: "Instagram", value: 95165 },
+      { platform: "TikTok", value: 17099 },
+      { platform: "YouTube", value: 1150 },
+    ],
+    groups: [
+      {
+        title: l("Instagram", "Instagram"),
+        period: l("11 nov – 10 dic 2026 · 30 días", "Nov 11 – Dec 10, 2026 · 30 days"),
+        metrics: [
+          { value: 162102, label: l("Visualizaciones", "Views") },
+          { value: 68288, label: l("Espectadores", "Viewers") },
+          { value: 94800, format: "compact", label: l("Vistas de Reels", "Reels views") },
+          { value: 48800, format: "compact", label: l("Vistas de publicaciones", "Post views") },
+          { value: 16800, format: "compact", label: l("Vistas de Historias", "Stories views") },
+          {
+            value: 5600,
+            format: "compact",
+            prefix: "≈",
+            label: l("Interacciones", "Interactions"),
+          },
+          { value: 2848, label: l("Visitas al perfil", "Profile visits") },
+        ],
+      },
+      {
+        title: l("TikTok", "TikTok"),
+        period: l("14 nov – 11 dic 2026 · 28 días", "Nov 14 – Dec 11, 2026 · 28 days"),
+        metrics: [
+          { value: 63500, format: "compact", label: l("Visualizaciones", "Views") },
+          { value: 46400, format: "compact", label: l("Espectadores", "Viewers") },
+          { value: 36600, format: "compact", label: l("Espectadores nuevos", "New viewers") },
+          { value: 1600, format: "compact", label: l("Me gusta", "Likes") },
+          { value: 365, label: l("Compartidos", "Shares") },
+          { value: 78, label: l("Comentarios", "Comments") },
+        ],
+      },
+      {
+        title: l("YouTube", "YouTube"),
+        period: l("14 nov – 11 dic 2026 · 28 días", "Nov 14 – Dec 11, 2026 · 28 days"),
+        metrics: [
+          { value: 10300, format: "compact", label: l("Vistas", "Views") },
+          { value: 346, label: l("Horas de reproducción", "Watch hours") },
+          {
+            value: 31000,
+            format: "compact",
+            label: l("Vistas del video destacado", "Views on the featured video"),
+            note: l("Total al 21 dic 2026", "Total as of Dec 21, 2026"),
+          },
+        ],
+      },
+    ],
+    audienceDecimals: 1,
+    audienceNote: l("Datos de seguidores de Instagram.", "Instagram follower data."),
+    age: {
+      title: l("Rango etario (Instagram)", "Age range (Instagram)"),
+      highlight: l(
+        "El 87,6% de sus seguidores tiene 35 años o más.",
+        "87.6% of his followers are 35 or older.",
+      ),
+      items: [
+        { label: l("13–17 años", "13–17"), value: 0.3 },
+        { label: l("18–24 años", "18–24"), value: 1.2 },
+        { label: l("25–34 años", "25–34"), value: 11 },
+        { label: l("35–44 años", "35–44"), value: 24.9 },
+        { label: l("45–54 años", "45–54"), value: 30.4 },
+        { label: l("55–64 años", "55–64"), value: 21.3 },
+        { label: l("65 años o más", "65+"), value: 11 },
+      ],
+    },
+    gender: {
+      items: [
+        { label: l("Mujeres", "Women"), value: 71.6 },
+        { label: l("Hombres", "Men"), value: 28.4 },
+      ],
+    },
+    countries: [
+      { flag: "🇦🇷", label: l("Argentina", "Argentina"), value: 95.7 },
+      { flag: "🇧🇷", label: l("Brasil", "Brazil"), value: 0.7 },
+      { flag: "🇵🇾", label: l("Paraguay", "Paraguay"), value: 0.6 },
+      { flag: "🇺🇾", label: l("Uruguay", "Uruguay"), value: 0.6 },
+      { flag: "🇪🇸", label: l("España", "Spain"), value: 0.5 },
+    ],
+    languages: [{ label: l("Español", "Spanish"), value: 99.1 }],
+    extraAudiences: [
+      {
+        title: l("TikTok · espectadores", "TikTok · viewers"),
+        note: l("Datos de espectadores de TikTok.", "TikTok viewer data."),
+        age: [
+          { label: l("18–24 años", "18–24"), value: 23.1 },
+          { label: l("25–34 años", "25–34"), value: 37.7 },
+          { label: l("35–44 años", "35–44"), value: 20.2 },
+          { label: l("45–54 años", "45–54"), value: 12.4 },
+          { label: l("55 años o más", "55+"), value: 6.6 },
+        ],
+        countries: [
+          { flag: "🇦🇷", label: l("Argentina", "Argentina"), value: 86.4 },
+          { flag: "🇵🇾", label: l("Paraguay", "Paraguay"), value: 2.8 },
+          { flag: "🇲🇽", label: l("México", "Mexico"), value: 1.7 },
+          { flag: "🇧🇷", label: l("Brasil", "Brazil"), value: 1.7 },
+          { flag: "🇺🇸", label: l("Estados Unidos", "United States"), value: 1.6 },
+        ],
+      },
+    ],
+    pillars: [
+      { title: l("Escapadas de fin de semana", "Weekend getaways") },
+      { title: l("Pueblos y tradiciones", "Towns and traditions") },
+      { title: l("Destinos argentinos", "Argentine destinations") },
+      { title: l("Historia y cultura", "History and culture") },
+    ],
+    whyWork: [
+      l(
+        "Público argentino: el 95,7% de su audiencia en Instagram está en Argentina, ideal para destinos, alojamientos y marcas locales.",
+        "Argentine audience: 95.7% of his Instagram audience is in Argentina, ideal for destinations, accommodation and local brands.",
+      ),
+      l(
+        "Audiencia adulta: el 87,6% de sus seguidores de Instagram tiene 35 años o más.",
+        "Adult audience: 87.6% of his Instagram followers are 35 or older.",
+      ),
+      l(
+        "También llega a los más jóvenes: el 60,8% de sus espectadores en TikTok tiene entre 18 y 34 años.",
+        "He reaches younger people too: 60.8% of his TikTok viewers are aged 18 to 34.",
+      ),
+    ],
+    skills: [],
+  },
+  // PENDIENTE (interno, no se publica): vistas y audiencia de TikTok.
+  // El usuario cambia en cada red: @TomiFirpo (YouTube), @tomasfirpo_ (Instagram), @tomifirpoo (TikTok).
+  {
+    slug: "tomi-firpo",
+    section: "humor",
+    alsoIn: ["entertainment"],
+    photo: tomiImg,
+    photoAlt: l(
+      "Tomi Firpo, creador de contenido de humor y retos",
+      "Tomi Firpo, comedy and challenge content creator",
+    ),
+    name: "Tomi Firpo",
+    handle: "@TomiFirpo",
+    location: l("Argentina", "Argentina"),
+    reportedDec2026: true,
+    categories: [
+      l("Humor", "Comedy"),
+      l("Retos", "Challenges"),
+      l("Entretenimiento", "Entertainment"),
+      l("Formato corto", "Short-form"),
+    ],
+    intro: l(
+      "Retos, experimentos y humor en formato corto para más de un millón de suscriptores.",
+      "Challenges, experiments and comedy in short-form video for over a million subscribers.",
+    ),
+    bio: [
+      l(
+        "Tomi Firpo es un creador de contenido argentino con más de un millón de suscriptores en YouTube. Hace videos cortos con retos, experimentos, pruebas de juguetes, renovaciones de piletas y sketches de humor.",
+        "Tomi Firpo is an Argentine content creator with over a million YouTube subscribers. He makes short videos featuring challenges, experiments, toy tests, pool renovations and comedy sketches.",
+      ),
+    ],
+    socials: [
+      { platform: "YouTube", url: "https://www.youtube.com/@TomiFirpo" },
+      { platform: "Instagram", url: "https://www.instagram.com/tomasfirpo_/" },
+      { platform: "TikTok", url: "https://www.tiktok.com/@tomifirpoo" },
+    ],
+    videos: [
+      {
+        title: l("Vacío la pileta podrida de mi casa", "Vacío la pileta podrida de mi casa"),
+        platform: "YouTube",
+        url: "https://www.youtube.com/shorts/vJ7eiBFMXwc",
+        embedUrl: "https://www.youtube-nocookie.com/embed/vJ7eiBFMXwc",
+        sourceUrl: "https://www.youtube.com/shorts/vJ7eiBFMXwc",
+      },
+    ],
+    // Followers = YouTube 1.09M + Instagram 114,519 + TikTok 52.7K. Views = YouTube 4.3M
+    // (28 days) + Instagram 117,484 (30 days); TikTok views were not reported.
+    keyStats: {
+      followers: 1257219,
+      followersPrefix: "≈",
+      monthlyViews: 4417484,
+      viewsApprox: true,
+    },
+    cardStats: [
+      { value: 1257219, format: "compact2", prefix: "≈", label: l("Seguidores", "Followers") },
+      {
+        value: 4417484,
+        format: "compact",
+        prefix: "≈",
+        label: l("Vistas por mes", "Views per month"),
+      },
+    ],
+    highlights: [
+      {
+        value: 1090000,
+        format: "compact2",
+        label: l("suscriptores en YouTube", "YouTube subscribers"),
+      },
+      {
+        value: 4300000,
+        format: "compact",
+        label: l("vistas en YouTube · 28 días", "YouTube views · 28 days"),
+      },
+      {
+        value: 68000,
+        format: "compact",
+        prefix: "+",
+        label: l("suscriptores nuevos · 28 días", "new subscribers · 28 days"),
+      },
+      {
+        value: 80.7,
+        format: "percent",
+        label: l("se quedó a mirar sus Shorts", "stayed to watch his Shorts"),
+      },
+    ],
+    platformFollowers: [
+      { platform: "YouTube", value: 1090000 },
+      { platform: "Instagram", value: 114519 },
+      { platform: "TikTok", value: 52700 },
+    ],
+    groups: [
+      {
+        title: l("YouTube", "YouTube"),
+        period: l("13 nov – 10 dic 2026 · 28 días", "Nov 13 – Dec 10, 2026 · 28 days"),
+        metrics: [
+          { value: 4300000, format: "compact", label: l("Vistas", "Views") },
+          { value: 1800000, format: "compact", label: l("Público mensual", "Monthly audience") },
+          {
+            value: 68000,
+            format: "compact",
+            prefix: "+",
+            label: l("Suscriptores nuevos", "New subscribers"),
+          },
+          { value: 20300, format: "compact", label: l("Horas de reproducción", "Watch hours") },
+          {
+            value: 80.7,
+            format: "percent",
+            label: l("Se quedaron para mirar (Shorts)", "Stayed to watch (Shorts)"),
+          },
+          {
+            value: 38000000,
+            format: "compact",
+            label: l("Vistas del video destacado", "Views on the featured video"),
+            note: l("Total al 21 dic 2026", "Total as of Dec 21, 2026"),
+          },
+        ],
+      },
+      {
+        title: l("Instagram", "Instagram"),
+        period: l("11 nov – 10 dic 2026 · 30 días", "Nov 11 – Dec 10, 2026 · 30 days"),
+        metrics: [
+          { value: 117484, label: l("Reproducciones", "Plays") },
+          { value: 52812, label: l("Espectadores", "Viewers") },
+          { value: 84000, format: "compact", label: l("Vistas de Reels", "Reels views") },
+          { value: 25000, format: "compact", label: l("Vistas de Historias", "Stories views") },
+          { value: 8200, format: "compact", label: l("Vistas de publicaciones", "Post views") },
+        ],
+      },
+    ],
+    audienceDecimals: 1,
+    audienceNote: l("Datos de vistas de YouTube.", "YouTube view data."),
+    age: {
+      title: l("Rango etario (YouTube)", "Age range (YouTube)"),
+      items: [
+        { label: l("13–17 años", "13–17"), value: 4.2 },
+        { label: l("18–24 años", "18–24"), value: 8.8 },
+        { label: l("25–34 años", "25–34"), value: 40.8 },
+        { label: l("35–44 años", "35–44"), value: 27.8 },
+        { label: l("45–54 años", "45–54"), value: 10.3 },
+        { label: l("55–64 años", "55–64"), value: 4.9 },
+        { label: l("65 años o más", "65+"), value: 3.1 },
+      ],
+    },
+    gender: {
+      items: [
+        { label: l("Mujeres", "Women"), value: 62.9 },
+        { label: l("Hombres", "Men"), value: 37 },
+      ],
+    },
+    countries: [
+      { flag: "🇲🇽", label: l("México", "Mexico"), value: 30.4 },
+      { flag: "🇦🇷", label: l("Argentina", "Argentina"), value: 21.1 },
+      { flag: "🇺🇸", label: l("Estados Unidos", "United States"), value: 4.9 },
+    ],
+    extraAudiences: [
+      {
+        title: l("Instagram · seguidores", "Instagram · followers"),
+        note: l("Datos de seguidores de Instagram.", "Instagram follower data."),
+        age: [
+          { label: l("13–17 años", "13–17"), value: 10.7 },
+          { label: l("18–24 años", "18–24"), value: 38.3 },
+          { label: l("25–34 años", "25–34"), value: 29.5 },
+          { label: l("35–44 años", "35–44"), value: 10.4 },
+          { label: l("45–54 años", "45–54"), value: 6 },
+          { label: l("55–64 años", "55–64"), value: 2.8 },
+          { label: l("65 años o más", "65+"), value: 2.3 },
+        ],
+        gender: [
+          { label: l("Hombres", "Men"), value: 63.1 },
+          { label: l("Mujeres", "Women"), value: 36.9 },
+        ],
+        countries: [
+          { flag: "🇦🇷", label: l("Argentina", "Argentina"), value: 74.2 },
+          { flag: "🇲🇽", label: l("México", "Mexico"), value: 4.9 },
+          { flag: "🇺🇾", label: l("Uruguay", "Uruguay"), value: 2.8 },
+          { flag: "🇨🇱", label: l("Chile", "Chile"), value: 2.5 },
+          { flag: "🇪🇸", label: l("España", "Spain"), value: 2 },
+        ],
+      },
+    ],
+    // Reported for Instagram only, while the main audience above is YouTube's.
+    languages: [{ label: l("Español (Instagram)", "Spanish (Instagram)"), value: 97.6 }],
+    pillars: [
+      { title: l("Retos y experimentos", "Challenges and experiments") },
+      { title: l("Pruebas de juguetes", "Toy tests") },
+      { title: l("Renovación de piletas", "Pool renovations") },
+      { title: l("Sketches de humor", "Comedy sketches") },
+    ],
+    whyWork: [
+      l(
+        "Comunidad grande y en crecimiento: 1,09M de suscriptores en YouTube y 68K nuevos en 28 días.",
+        "A large, growing community: 1.09M YouTube subscribers, with 68K new ones in 28 days.",
+      ),
+      l(
+        "Contenido que retiene: el 80,7% de los usuarios se quedó a mirar sus Shorts.",
+        "Content that holds attention: 80.7% of users stayed to watch his Shorts.",
+      ),
+      l(
+        "Alcance en Latinoamérica: México reúne el 30,4% de sus vistas en YouTube y Argentina el 21,1%.",
+        "Reach across Latin America: Mexico accounts for 30.4% of his YouTube views and Argentina for 21.1%.",
+      ),
+    ],
+    skills: [],
+  },
+  // PENDIENTE (interno, no se publica): video destacado; espectadores, interacciones y vistas por
+  // formato de Instagram; vistas y audiencia de TikTok.
+  // Su TikTok es @ilay.ventura (con punto): @ilayventura en TikTok no es su cuenta.
+  {
+    slug: "ilay-ventura",
+    section: "humor",
+    alsoIn: ["beauty"],
+    photo: ilayImg,
+    photoAlt: l(
+      "Ilay Ventura, comediante y creadora de contenido",
+      "Ilay Ventura, comedian and content creator",
+    ),
+    name: "Ilay Ventura",
+    handle: "@ilayventura",
+    location: l("Buenos Aires, Argentina", "Buenos Aires, Argentina"),
+    reportedDec2026: true,
+    hideEmptyVideos: true,
+    categories: [
+      l("Humor", "Comedy"),
+      l("Moda", "Fashion"),
+      l("Lifestyle", "Lifestyle"),
+      l("Salud mental", "Mental health"),
+    ],
+    intro: l(
+      "Humor, moda y personajes para una comunidad de más de un millón de seguidores.",
+      "Comedy, fashion and characters for a community of over a million followers.",
+    ),
+    bio: [
+      l(
+        "Ilay Ventura es comediante y creadora de contenido de Buenos Aires. Hace videos de humor, personajes y outfits, y le da visibilidad a la salud mental. También es la fundadora de Inédita, su marca de ropa intervenida con piezas únicas.",
+        "Ilay Ventura is a comedian and content creator from Buenos Aires. She makes comedy videos, characters and outfit content, and raises awareness of mental health. She is also the founder of Inédita, her brand of one-of-a-kind reworked clothing.",
+      ),
+    ],
+    socials: [
+      { platform: "Instagram", url: "https://www.instagram.com/ilayventura/" },
+      { platform: "TikTok", url: "https://www.tiktok.com/@ilay.ventura" },
+    ],
+    // Followers = Instagram 924,034 + TikTok 431.3K. Views: Instagram only, 30 days.
+    keyStats: { followers: 1355334, followersPrefix: "≈", monthlyViews: 12482826 },
+    cardStats: [
+      { value: 1355334, format: "compact2", prefix: "≈", label: l("Seguidores", "Followers") },
+      { value: 12482826, format: "compact", label: l("Vistas por mes", "Views per month") },
+    ],
+    highlights: [
+      { value: 924034, label: l("seguidores en Instagram", "Instagram followers") },
+      {
+        value: 431300,
+        format: "compact",
+        label: l("seguidores en TikTok", "TikTok followers"),
+      },
+      {
+        value: 12482826,
+        format: "compact",
+        label: l("visualizaciones en Instagram · 30 días", "Instagram views · 30 days"),
+      },
+      { value: 83.8, format: "percent", label: l("audiencia femenina", "female audience") },
+    ],
+    platformFollowers: [
+      { platform: "Instagram", value: 924034 },
+      { platform: "TikTok", value: 431300 },
+    ],
+    groups: [
+      {
+        title: l("Instagram", "Instagram"),
+        period: l("18 nov – 17 dic 2026 · 30 días", "Nov 18 – Dec 17, 2026 · 30 days"),
+        metrics: [
+          { value: 12482826, label: l("Visualizaciones", "Views") },
+          { value: 924034, label: l("Seguidores", "Followers") },
+        ],
+      },
+      {
+        title: l("TikTok", "TikTok"),
+        period: l("Al 21 dic 2026", "As of Dec 21, 2026"),
+        metrics: [
+          { value: 431300, format: "compact", label: l("Seguidores", "Followers") },
+          { value: 16900000, format: "compact", label: l("Me gusta acumulados", "Total likes") },
+        ],
+      },
+    ],
+    audienceDecimals: 1,
+    audienceNote: l("Datos de seguidores de Instagram.", "Instagram follower data."),
+    age: {
+      title: l("Rango etario", "Age range"),
+      highlight: l(
+        "El 67,6% de su audiencia tiene entre 25 y 44 años.",
+        "67.6% of her audience is aged 25 to 44.",
+      ),
+      items: [
+        { label: l("13–17 años", "13–17"), value: 2.4 },
+        { label: l("18–24 años", "18–24"), value: 20.1 },
+        { label: l("25–34 años", "25–34"), value: 42.8 },
+        { label: l("35–44 años", "35–44"), value: 24.8 },
+        { label: l("45–54 años", "45–54"), value: 7.2 },
+        { label: l("55–64 años", "55–64"), value: 1.7 },
+        { label: l("65 años o más", "65+"), value: 0.9 },
+      ],
+    },
+    gender: {
+      items: [
+        { label: l("Mujeres", "Women"), value: 83.8 },
+        { label: l("Hombres", "Men"), value: 16.2 },
+      ],
+    },
+    countries: [
+      { flag: "🇦🇷", label: l("Argentina", "Argentina"), value: 51 },
+      { flag: "🇲🇽", label: l("México", "Mexico"), value: 13.6 },
+      { flag: "🇨🇱", label: l("Chile", "Chile"), value: 8.3 },
+      { flag: "🇪🇸", label: l("España", "Spain"), value: 3.9 },
+      { flag: "🇨🇴", label: l("Colombia", "Colombia"), value: 3.7 },
+    ],
+    languages: [{ label: l("Español", "Spanish"), value: 97.5 }],
+    pillars: [
+      { title: l("Humor y personajes", "Comedy and characters") },
+      { title: l("Moda y outfits", "Fashion and outfits") },
+      { title: l("Vida cotidiana", "Everyday life") },
+      { title: l("Salud mental", "Mental health") },
+    ],
+    whyWork: [
+      l(
+        "Gran alcance mensual: 12,5M de visualizaciones en Instagram en 30 días.",
+        "Strong monthly reach: 12.5M Instagram views in 30 days.",
+      ),
+      l(
+        "Audiencia femenina: el 83,8% de sus seguidores de Instagram son mujeres.",
+        "Female audience: 83.8% of her Instagram followers are women.",
+      ),
+      l(
+        "Público adulto: el 67,6% tiene entre 25 y 44 años.",
+        "An adult audience: 67.6% are aged 25 to 44.",
+      ),
+    ],
+    skills: [],
+  },
+  // PENDIENTE (interno, no se publica): video destacado y desglose completo de edades y países.
+  {
+    slug: "clementino-gimenez",
+    section: "sports",
+    photo: clementinoImg,
+    photoAlt: l(
+      "Clementino Giménez, jugador de rugby y creador de contenido",
+      "Clementino Giménez, rugby player and content creator",
+    ),
+    name: "Clementino Giménez",
+    handle: "@clemen_gz",
+    location: l(
+      "Buenos Aires y Santa Rosa, La Pampa, Argentina",
+      "Buenos Aires and Santa Rosa, La Pampa, Argentina",
+    ),
+    reportedDec2026: true,
+    hideEmptyVideos: true,
+    categories: [
+      l("Rugby", "Rugby"),
+      l("Deporte", "Sports"),
+      l("Lifestyle", "Lifestyle"),
+      l("Modelaje", "Modeling"),
+      l("UGC", "UGC"),
+    ],
+    intro: l(
+      "Deporte, estilo y una manera auténtica de crear.",
+      "Sport, style and an authentic way of creating.",
+    ),
+    bio: [
+      l(
+        "Clementino Giménez es jugador de rugby, creador de contenido y estudiante de Marketing Digital. En TikTok e Instagram comparte rugby, entrenamiento, humor y vida cotidiana. También trabaja como modelo comercial y produce contenido UGC para marcas.",
+        "Clementino Giménez is a rugby player, content creator and Digital Marketing student. On TikTok and Instagram he shares rugby, training, humor and everyday life. He also works as a commercial model and produces UGC for brands.",
+      ),
+    ],
+    socials: [
+      { platform: "TikTok", url: "https://www.tiktok.com/@clemen_gz" },
+      { platform: "Instagram", url: "https://www.instagram.com/clemen_gz/" },
+    ],
+    // Followers = TikTok 11.3K + Instagram 5,398 (Dec 21, 2026). Views: Instagram only, 30 days;
+    // TikTok's 1.5M covers 12 months, so it is never added to the monthly figure.
+    keyStats: {
+      followers: 16698,
+      followersPrefix: "+",
+      monthlyViews: 818600,
+      viewsApprox: true,
+    },
+    // Both figures rounded down.
+    cardStats: [
+      { value: 16000, format: "compact", prefix: "+", label: l("Seguidores", "Followers") },
+      {
+        value: 818000,
+        format: "compact",
+        prefix: "≈",
+        label: l("Vistas por mes", "Views per month"),
+      },
+    ],
+    highlights: [
+      {
+        value: 818600,
+        format: "compact",
+        label: l("visualizaciones en Instagram · 30 días", "Instagram views · 30 days"),
+      },
+      {
+        value: 1500000,
+        format: "compact",
+        label: l("visualizaciones en TikTok · 12 meses", "TikTok views · 12 months"),
+      },
+      {
+        value: 78.2,
+        format: "percent",
+        label: l(
+          "de sus seguidores de Instagram tiene de 18 a 34 años",
+          "of his Instagram followers are aged 18–34",
+        ),
+      },
+    ],
+    platformFollowers: [
+      { platform: "TikTok", value: 11300 },
+      { platform: "Instagram", value: 5398 },
+    ],
+    groups: [
+      {
+        title: l("Instagram", "Instagram"),
+        period: l("Media kit · 9 dic 2026", "Media kit · Dec 9, 2026"),
+        metrics: [
+          {
+            value: 818600,
+            format: "compact",
+            label: l("Visualizaciones", "Views"),
+            note: l("30 días al 9 dic 2026", "30 days to Dec 9, 2026"),
+          },
+          {
+            value: 36500,
+            format: "compact",
+            prefix: "≈",
+            label: l("Interacciones", "Interactions"),
+            note: l("5 nov – 4 dic 2026", "Nov 5 – Dec 4, 2026"),
+          },
+          {
+            value: 633,
+            prefix: "+",
+            label: l("Seguidores nuevos", "New followers"),
+            note: l("5 nov – 4 dic 2026", "Nov 5 – Dec 4, 2026"),
+          },
+        ],
+      },
+      {
+        title: l("TikTok", "TikTok"),
+        period: l("Media kit · 9 dic 2026", "Media kit · Dec 9, 2026"),
+        metrics: [
+          {
+            value: 1500000,
+            format: "compact",
+            label: l("Visualizaciones · 12 meses", "Views · 12 months"),
+            note: l("30 nov 2025 – 30 nov 2026", "Nov 30, 2025 – Nov 30, 2026"),
+          },
+          {
+            value: 191000,
+            format: "compact",
+            label: l("Interacciones · 12 meses", "Interactions · 12 months"),
+            note: l("30 nov 2025 – 30 nov 2026", "Nov 30, 2025 – Nov 30, 2026"),
+          },
+          {
+            value: 119700,
+            format: "compact",
+            label: l("Visualizaciones de la última semana", "Views in the last week"),
+            note: l("28 nov – 4 dic 2026 · 7 días", "Nov 28 – Dec 4, 2026 · 7 days"),
+          },
+        ],
+      },
+    ],
+    audienceDecimals: 1,
+    audienceNote: l("Datos de seguidores de Instagram.", "Instagram follower data."),
+    age: {
+      title: l("Rango etario", "Age range"),
+      items: [{ label: l("18–34 años", "18–34"), value: 78.2 }],
+    },
+    gender: {
+      items: [
+        { label: l("Hombres", "Men"), value: 58.3 },
+        { label: l("Mujeres", "Women"), value: 41.7 },
+      ],
+    },
+    countries: [{ flag: "🇦🇷", label: l("Argentina", "Argentina"), value: 74 }],
+    extraAudiences: [
+      {
+        title: l("TikTok · audiencia que interactuó", "TikTok · engaged audience"),
+        note: l(
+          "Datos de las personas que interactuaron con su contenido.",
+          "Data on people who interacted with his content.",
+        ),
+        age: [{ label: l("18–34 años", "18–34"), value: 90.2 }],
+        gender: [
+          { label: l("Mujeres", "Women"), value: 59.8 },
+          { label: l("Hombres", "Men"), value: 40.2 },
+        ],
+        countries: [{ flag: "🇦🇷", label: l("Argentina", "Argentina"), value: 70.3 }],
+      },
+    ],
+    pillars: [
+      { title: l("Rugby y entrenamiento", "Rugby and training") },
+      { title: l("Lifestyle", "Lifestyle") },
+      { title: l("Humor", "Humor") },
+      { title: l("Moda", "Fashion") },
+    ],
+    whyWork: [
+      l(
+        "Alcance muy superior a su comunidad: 818,6K visualizaciones en Instagram en 30 días.",
+        "Reach well beyond his community: 818.6K Instagram views in 30 days.",
+      ),
+      l(
+        "Público joven: el 78,2% de sus seguidores de Instagram tiene entre 18 y 34 años.",
+        "Young audience: 78.2% of his Instagram followers are aged 18 to 34.",
+      ),
+      l(
+        "Perfil versátil: combina deporte, contenido UGC y modelaje comercial.",
+        "Versatile profile: he combines sport, UGC and commercial modeling.",
+      ),
+    ],
+    skills: [
+      l("UGC para marcas", "UGC for brands"),
+      l("Reels, TikToks e historias", "Reels, TikToks and stories"),
+      l("Modelaje comercial", "Commercial modeling"),
+      l("Embajador de marca", "Brand ambassador"),
+    ],
+  },
 ];
 
 const TALENT_SECTIONS: { id: TalentSection; label: L }[] = [
@@ -3242,12 +4648,13 @@ const TALENT_SECTIONS: { id: TalentSection; label: L }[] = [
   { id: "cars", label: l("Autos", "Cars") },
   { id: "wellness", label: l("Fitness y salud", "Fitness & health") },
   { id: "adventure", label: l("Pesca y hallazgos", "Fishing & finds") },
+  { id: "travel", label: l("Viajes y turismo", "Travel and tourism") },
 ];
 
 /** Talents grouped for the menu, in section order; empty sections are dropped. */
 export const TALENTS_BY_SECTION = TALENT_SECTIONS.map((sec) => ({
   ...sec,
-  talents: TALENTS.filter((t) => t.section === sec.id),
+  talents: TALENTS.filter((t) => t.section === sec.id || t.alsoIn?.includes(sec.id)),
 })).filter((sec) => sec.talents.length > 0);
 
 // The follower count the card shows (its first figure); talents without one go last.

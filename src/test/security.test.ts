@@ -33,7 +33,12 @@ describe("security headers", () => {
 
   it("allows the booking calendar and video players to load", () => {
     const csp = securityHeaders("conexa-agency.com.ar")["Content-Security-Policy-Report-Only"];
-    for (const src of ["calendar.google.com", "www.tiktok.com", "www.instagram.com"])
+    for (const src of [
+      "calendar.google.com",
+      "www.tiktok.com",
+      "www.instagram.com",
+      "www.youtube-nocookie.com",
+    ])
       expect(csp).toContain(src);
   });
 
