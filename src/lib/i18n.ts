@@ -679,7 +679,7 @@ const en: Dict = {
     teamTitle: "The people behind Conexa",
     team: [
       {
-        name: "Santino Gioveni",
+        name: "Santi",
         role: "Founder · Business",
         text: "Leads business development, connects with brands and businesses, spots new opportunities and builds partnerships to drive collaborations.",
       },
