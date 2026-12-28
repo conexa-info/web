@@ -4640,12 +4640,13 @@ export const TALENTS: Talent[] = [
       l("Embajador de marca", "Brand ambassador"),
     ],
   },
-  // PENDIENTE (interno, no se publica): etiquetas, categoría del menú y pilares de contenido;
+  // PENDIENTE (interno, no se publica): más etiquetas y pilares de contenido;
   // seguidores de Kick y X; porcentajes de Chile, España y Paraguay.
   // Kick es chiaramancuso_ok (guion bajo). YouTube: la URL del documento daba 404; esta es la de su canal.
   // TikTok es @chiaramancusoo (doble "o").
   {
     slug: "chiara-mancuso",
+    section: "lifestyle",
     photo: chiaraImg,
     photoAlt: l("Chiara Mancuso, creadora de contenido", "Chiara Mancuso, content creator"),
     photoTop: true,
@@ -4653,7 +4654,7 @@ export const TALENTS: Talent[] = [
     handle: "@chiarimancuso",
     location: l("Argentina", "Argentina"),
     reportedDec2026: true,
-    categories: [],
+    categories: [l("Lifestyle", "Lifestyle")],
     intro: l(
       "Una comunidad de casi 1,5 millones de personas que la sigue todos los días.",
       "A community of nearly 1.5 million people who follow her every day.",
