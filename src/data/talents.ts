@@ -21,6 +21,9 @@ import luchoImg from "@/assets/lucho-x-argentina.webp";
 import tomiImg from "@/assets/tomi-firpo.webp";
 import ilayImg from "@/assets/ilay-ventura.webp";
 import clementinoImg from "@/assets/clementino-gimenez.webp";
+import chiaraImg from "@/assets/chiara-mancuso.webp";
+import mateoImg from "@/assets/mateo-bellini.webp";
+import agosImg from "@/assets/agos-pieroni.webp";
 import type { Lang } from "@/lib/i18n";
 import type { MetricFormat } from "@/lib/metric-format";
 
@@ -86,13 +89,14 @@ export type TalentSection =
   | "cars"
   | "wellness"
   | "adventure"
-  | "travel";
+  | "travel"
+  | "lifestyle";
 export interface Talent {
   slug: string;
   /** Old URLs of this profile; they redirect to the current slug. */
   previousSlugs?: string[];
-  /** Menu section; see TALENT_SECTIONS. */
-  section: TalentSection;
+  /** Menu section; see TALENT_SECTIONS. Omitted until confirmed: the talent is then left out of the menu. */
+  section?: TalentSection;
   /** Further menu sections that also list this talent. */
   alsoIn?: TalentSection[];
   name: string;
@@ -115,7 +119,7 @@ export interface Talent {
   audienceDecimals?: number;
   languages?: Share[];
   socials: {
-    platform: "Instagram" | "TikTok" | "Twitch" | "Facebook" | "YouTube" | "Kick";
+    platform: "Instagram" | "TikTok" | "Twitch" | "Facebook" | "YouTube" | "Kick" | "X";
     url: string;
   }[];
   videos?: FeaturedVideo[];
@@ -4636,12 +4640,553 @@ export const TALENTS: Talent[] = [
       l("Embajador de marca", "Brand ambassador"),
     ],
   },
+  // PENDIENTE (interno, no se publica): etiquetas, categoría del menú y pilares de contenido;
+  // seguidores de Kick y X; porcentajes de Chile, España y Paraguay.
+  // Kick es chiaramancuso_ok (guion bajo). YouTube: la URL del documento daba 404; esta es la de su canal.
+  // TikTok es @chiaramancusoo (doble "o").
+  {
+    slug: "chiara-mancuso",
+    photo: chiaraImg,
+    photoAlt: l("Chiara Mancuso, creadora de contenido", "Chiara Mancuso, content creator"),
+    photoTop: true,
+    name: "Chiara Mancuso",
+    handle: "@chiarimancuso",
+    location: l("Argentina", "Argentina"),
+    reportedDec2026: true,
+    categories: [],
+    intro: l(
+      "Una comunidad de casi 1,5 millones de personas que la sigue todos los días.",
+      "A community of nearly 1.5 million people who follow her every day.",
+    ),
+    bio: [
+      l(
+        "Chiara Mancuso es creadora de contenido argentina. Tiene una comunidad de casi 800 mil seguidores en Instagram y 678 mil en TikTok, y también hace streams en Kick.",
+        "Chiara Mancuso is an Argentine content creator. She has a community of nearly 800,000 followers on Instagram and 678,000 on TikTok, and she also streams on Kick.",
+      ),
+    ],
+    socials: [
+      { platform: "Instagram", url: "https://www.instagram.com/chiarimancuso" },
+      { platform: "TikTok", url: "https://www.tiktok.com/@chiaramancusoo" },
+      { platform: "YouTube", url: "https://www.youtube.com/@chiarimancuso" },
+      { platform: "Kick", url: "https://kick.com/chiaramancuso_ok" },
+      { platform: "X", url: "https://x.com/mancusochiaraok" },
+    ],
+    videos: [
+      {
+        title: l("Me fui a Punta Cana | Vlog #4", "Me fui a Punta Cana | Vlog #4"),
+        platform: "YouTube",
+        url: "https://youtu.be/TWRt4bV2L7U",
+        sourceUrl: "https://youtu.be/TWRt4bV2L7U",
+      },
+    ],
+    // Followers = Instagram 794K + TikTok 678K + YouTube 2,763. Views = Instagram 15,591,277
+    // (30 days) + TikTok 1.7M + YouTube 21.7K (28 days). Panels read on Dec 25, 2026.
+    keyStats: {
+      followers: 1474763,
+      followersPrefix: "≈",
+      monthlyViews: 17312977,
+      viewsApprox: true,
+    },
+    cardStats: [
+      { value: 1474763, format: "compact2", prefix: "≈", label: l("Seguidores", "Followers") },
+      {
+        value: 17312977,
+        format: "compact",
+        prefix: "≈",
+        label: l("Vistas por mes", "Views per month"),
+      },
+    ],
+    highlights: [
+      {
+        value: 794000,
+        format: "compact",
+        label: l("seguidores en Instagram", "Instagram followers"),
+      },
+      { value: 678000, format: "compact", label: l("seguidores en TikTok", "TikTok followers") },
+      {
+        value: 15591277,
+        format: "compact",
+        label: l("visualizaciones en Instagram · 30 días", "Instagram views · 30 days"),
+      },
+      {
+        value: 12200000,
+        format: "compact",
+        prefix: "≈",
+        label: l("reproducciones en historias · 30 días", "story plays · 30 days"),
+      },
+    ],
+    platformFollowers: [
+      { platform: "Instagram", value: 794000 },
+      { platform: "TikTok", value: 678000 },
+      { platform: "YouTube", value: 2763 },
+    ],
+    groups: [
+      {
+        title: l("Instagram", "Instagram"),
+        period: l("Últimos 30 días · al 25 dic 2026", "Last 30 days · as of Dec 25, 2026"),
+        metrics: [
+          { value: 15591277, label: l("Visualizaciones", "Views") },
+          { value: 1210899, label: l("Espectadores", "Viewers") },
+          {
+            value: 12200000,
+            format: "compact",
+            prefix: "≈",
+            label: l("Reproducciones en historias", "Story plays"),
+            note: l("78,3% del total", "78.3% of the total"),
+          },
+          {
+            value: 3400000,
+            format: "compact",
+            prefix: "≈",
+            label: l("Reproducciones en reels", "Reel plays"),
+            note: l("21,8% del total", "21.8% of the total"),
+          },
+          { value: 228337, label: l("Interacciones", "Interactions") },
+          { value: 105112, label: l("Cuentas que interactuaron", "Accounts engaged") },
+          { value: 90142, label: l("Visitas al perfil", "Profile visits") },
+          { value: 564000, format: "compact", label: l("Reel más visto", "Most-viewed reel") },
+        ],
+      },
+      {
+        title: l("TikTok", "TikTok"),
+        period: l("Al 25 dic 2026", "As of Dec 25, 2026"),
+        metrics: [
+          {
+            value: 1700000,
+            format: "compact",
+            label: l("Visualizaciones · 28 días", "Views · 28 days"),
+          },
+          {
+            value: 105900000,
+            format: "compact",
+            label: l("Visualizaciones · 365 días", "Views · 365 days"),
+          },
+        ],
+      },
+      {
+        title: l("YouTube", "YouTube"),
+        period: l("Últimos 28 días · al 25 dic 2026", "Last 28 days · as of Dec 25, 2026"),
+        metrics: [
+          { value: 21700, format: "compact", label: l("Vistas", "Views") },
+          { value: 202, label: l("Horas de reproducción", "Watch hours") },
+          {
+            value: 77000,
+            format: "compact",
+            label: l("Vistas del video destacado", "Views on the featured video"),
+            note: l("Total al 28 dic 2026", "Total as of Dec 28, 2026"),
+          },
+        ],
+      },
+    ],
+    audienceDecimals: 1,
+    audienceNote: l("Datos de seguidores de Instagram.", "Instagram follower data."),
+    age: {
+      title: l("Rango etario", "Age range"),
+      highlight: l(
+        "El 70% de su audiencia tiene entre 25 y 44 años.",
+        "70% of her audience is aged 25 to 44.",
+      ),
+      items: [
+        { label: l("13–17 años", "13–17"), value: 1.6 },
+        { label: l("18–24 años", "18–24"), value: 13.9 },
+        { label: l("25–34 años", "25–34"), value: 45 },
+        { label: l("35–44 años", "35–44"), value: 25 },
+        { label: l("45–54 años", "45–54"), value: 9.6 },
+        { label: l("55 años o más", "55+"), value: 4.9 },
+      ],
+    },
+    gender: {
+      items: [
+        { label: l("Mujeres", "Women"), value: 67 },
+        { label: l("Hombres", "Men"), value: 22 },
+        { label: l("Sin especificar", "Not specified"), value: 11 },
+      ],
+    },
+    countries: [
+      { flag: "🇦🇷", label: l("Argentina", "Argentina"), value: 91 },
+      { flag: "🇺🇾", label: l("Uruguay", "Uruguay"), value: 4 },
+    ],
+    geo: {
+      title: l("Dónde está su audiencia", "Where her audience is"),
+      text: l(
+        "También la siguen desde Chile, España y Paraguay. Sus principales ciudades son Buenos Aires, Córdoba, Rosario, Montevideo y Mar del Plata.",
+        "She is also followed from Chile, Spain and Paraguay. Her top cities are Buenos Aires, Córdoba, Rosario, Montevideo and Mar del Plata.",
+      ),
+    },
+    extraAudiences: [
+      {
+        title: l("TikTok · seguidores", "TikTok · followers"),
+        note: l("Datos de seguidores de TikTok.", "TikTok follower data."),
+        age: [
+          { label: l("18–24 años", "18–24"), value: 21.9 },
+          { label: l("25–34 años", "25–34"), value: 43.6 },
+          { label: l("35–44 años", "35–44"), value: 21.1 },
+          { label: l("45–54 años", "45–54"), value: 8.8 },
+          { label: l("55 años o más", "55+"), value: 4.6 },
+        ],
+        gender: [
+          { label: l("Mujeres", "Women"), value: 59 },
+          { label: l("Hombres", "Men"), value: 41 },
+        ],
+        countries: [
+          { flag: "🇦🇷", label: l("Argentina", "Argentina"), value: 79.7 },
+          { flag: "🇺🇾", label: l("Uruguay", "Uruguay"), value: 3.6 },
+        ],
+      },
+    ],
+    whyWork: [
+      l(
+        "Gran alcance mensual: 15,6M de visualizaciones y 1,2M de espectadores en Instagram en 30 días.",
+        "Strong monthly reach: 15.6M views and 1.2M viewers on Instagram in 30 days.",
+      ),
+      l(
+        "Comunidad que la sigue a diario: 12,2M de reproducciones en historias en un mes.",
+        "A community that follows her daily: 12.2M story plays in a month.",
+      ),
+      l(
+        "Público femenino y argentino: el 67% de sus seguidores de Instagram son mujeres y el 91% está en Argentina.",
+        "Female, Argentine audience: 67% of her Instagram followers are women and 91% are in Argentina.",
+      ),
+    ],
+    skills: [],
+  },
+  // PENDIENTE (interno, no se publica): links de Facebook y YouTube, video destacado.
+  // En redes figura como "Ma7eo Bellini". Usuarios distintos por red: @mate_bellini (Instagram),
+  // @mateo.bellini872 (TikTok), ma7eobellini (Kick).
+  {
+    slug: "mateo-bellini",
+    section: "sports",
+    photo: mateoImg,
+    photoAlt: l(
+      "Mateo Bellini, creador de contenido de fútbol",
+      "Mateo Bellini, football content creator",
+    ),
+    name: "Mateo Bellini",
+    handle: "@mate_bellini",
+    location: l("Argentina", "Argentina"),
+    reportedDec2026: true,
+    hideEmptyVideos: true,
+    categories: [l("Fútbol", "Football"), l("Humor", "Comedy"), l("Reacciones", "Reactions")],
+    intro: l(
+      "Humor futbolero para toda Latinoamérica.",
+      "Football comedy for all of Latin America.",
+    ),
+    bio: [
+      l(
+        "Mateo Bellini es un creador de contenido argentino y fanático de Cristiano Ronaldo. Hace videos de humor y reacciones sobre la actualidad del fútbol y sus figuras, para una comunidad que lo sigue desde México hasta Argentina.",
+        "Mateo Bellini is an Argentine content creator and a Cristiano Ronaldo fan. He makes comedy and reaction videos about football news and its stars, for a community that follows him from Mexico to Argentina.",
+      ),
+    ],
+    socials: [
+      { platform: "TikTok", url: "https://www.tiktok.com/@mateo.bellini872" },
+      { platform: "Instagram", url: "https://www.instagram.com/mate_bellini/" },
+      { platform: "Kick", url: "https://kick.com/ma7eobellini" },
+    ],
+    // Followers = Facebook 191K + TikTok 160.1K + Instagram 96.1K + YouTube 8,562 (Instagram and
+    // TikTok as of Dec 28, 2026). Views = Instagram 3,284,500 (30 days) + TikTok 3.1M (28 days);
+    // Facebook's 1.4M is left out because it may repeat the videos posted on Instagram.
+    keyStats: {
+      followers: 455762,
+      followersPrefix: "≈",
+      monthlyViews: 6384500,
+      viewsApprox: true,
+    },
+    highlights: [
+      {
+        value: 160100,
+        format: "compact",
+        label: l("seguidores en TikTok", "TikTok followers"),
+      },
+      {
+        value: 3284500,
+        format: "compact",
+        label: l("visualizaciones en Instagram · 30 días", "Instagram views · 30 days"),
+      },
+      {
+        value: 3100000,
+        format: "compact",
+        label: l("visualizaciones en TikTok · 28 días", "TikTok views · 28 days"),
+      },
+      {
+        value: 84.1,
+        format: "percent",
+        label: l(
+          "de sus seguidores de Instagram son hombres",
+          "of his Instagram followers are men",
+        ),
+      },
+    ],
+    platformFollowers: [
+      { platform: "Facebook", value: 191000 },
+      { platform: "TikTok", value: 160100 },
+      { platform: "Instagram", value: 96100 },
+      { platform: "YouTube", value: 8562 },
+    ],
+    groups: [
+      {
+        title: l("Instagram", "Instagram"),
+        period: l("22 nov – 21 dic 2026 · 30 días", "Nov 22 – Dec 21, 2026 · 30 days"),
+        metrics: [
+          { value: 3284500, label: l("Visualizaciones", "Views") },
+          { value: 95656, label: l("Seguidores", "Followers") },
+          { value: 2678, prefix: "+", label: l("Seguidores netos", "Net new followers") },
+        ],
+      },
+      {
+        title: l("TikTok", "TikTok"),
+        period: l("23 nov – 20 dic 2026 · 28 días", "Nov 23 – Dec 20, 2026 · 28 days"),
+        metrics: [
+          { value: 3100000, format: "compact", label: l("Visualizaciones", "Views") },
+          { value: 380400, format: "compact", label: l("Me gusta", "Likes") },
+          { value: 24200, format: "compact", label: l("Comentarios", "Comments") },
+          { value: 14300, format: "compact", label: l("Compartidos", "Shares") },
+        ],
+      },
+      {
+        title: l("Facebook", "Facebook"),
+        period: l("Últimos 30 días · dic 2026", "Last 30 days · Dec 2026"),
+        metrics: [
+          { value: 191000, format: "compact", label: l("Seguidores", "Followers") },
+          {
+            value: 1400000,
+            format: "compact",
+            label: l("Visualizaciones", "Views"),
+            note: l(
+              "No se suman al total mensual: pueden repetir videos de Instagram.",
+              "Not added to the monthly total: they may repeat Instagram videos.",
+            ),
+          },
+          { value: 248000, format: "compact", label: l("Interacciones", "Interactions") },
+        ],
+      },
+      {
+        title: l("YouTube", "YouTube"),
+        metrics: [
+          {
+            value: 8562,
+            label: l("Suscriptores", "Subscribers"),
+            note: l("Al 22 dic 2026", "As of Dec 22, 2026"),
+          },
+          {
+            value: 143700,
+            format: "compact",
+            label: l("Vistas · 7 días", "Views · 7 days"),
+            note: l("15 – 22 dic 2026", "Dec 15 – 22, 2026"),
+          },
+          {
+            value: 3000000,
+            format: "compact",
+            label: l("Vistas totales del canal", "Total channel views"),
+          },
+        ],
+      },
+    ],
+    audienceDecimals: 1,
+    audienceNote: l("Datos de seguidores de Instagram.", "Instagram follower data."),
+    age: {
+      title: l("Rango etario", "Age range"),
+      items: [
+        { label: l("13–17 años", "13–17"), value: 3.6 },
+        { label: l("18–24 años", "18–24"), value: 16.6 },
+        { label: l("25–34 años", "25–34"), value: 38 },
+        { label: l("35–44 años", "35–44"), value: 26.1 },
+        { label: l("45–54 años", "45–54"), value: 9.9 },
+        { label: l("55–64 años", "55–64"), value: 3.7 },
+        { label: l("65 años o más", "65+"), value: 2.1 },
+      ],
+    },
+    gender: {
+      items: [
+        { label: l("Hombres", "Men"), value: 84.1 },
+        { label: l("Mujeres", "Women"), value: 15.9 },
+      ],
+    },
+    countries: [
+      { flag: "🇲🇽", label: l("México", "Mexico"), value: 16.2 },
+      { flag: "🇨🇱", label: l("Chile", "Chile"), value: 10.6 },
+      { flag: "🇦🇷", label: l("Argentina", "Argentina"), value: 10 },
+      { flag: "🇺🇸", label: l("Estados Unidos", "United States"), value: 9.6 },
+      { flag: "🇻🇪", label: l("Venezuela", "Venezuela"), value: 8.6 },
+    ],
+    languages: [{ label: l("Español", "Spanish"), value: 94 }],
+    extraAudiences: [
+      {
+        title: l("TikTok · espectadores", "TikTok · viewers"),
+        note: l("Datos de espectadores de TikTok.", "TikTok viewer data."),
+        age: [
+          { label: l("18–24 años", "18–24"), value: 34.8 },
+          { label: l("25–34 años", "25–34"), value: 43.7 },
+          { label: l("35–44 años", "35–44"), value: 13.6 },
+          { label: l("45–54 años", "45–54"), value: 5.1 },
+          { label: l("55 años o más", "55+"), value: 2.8 },
+        ],
+        countries: [
+          { flag: "🇲🇽", label: l("México", "Mexico"), value: 16.5 },
+          { flag: "🇨🇴", label: l("Colombia", "Colombia"), value: 11.8 },
+          { flag: "🇵🇪", label: l("Perú", "Peru"), value: 10.5 },
+          { flag: "🇦🇷", label: l("Argentina", "Argentina"), value: 10.3 },
+          { flag: "🇨🇱", label: l("Chile", "Chile"), value: 8.6 },
+        ],
+      },
+    ],
+    pillars: [
+      { title: l("Humor futbolero", "Football comedy") },
+      { title: l("Reacciones", "Reactions") },
+      { title: l("Actualidad del fútbol", "Football news") },
+    ],
+    whyWork: [
+      l(
+        "Alcance regional: su público se reparte entre México, Colombia, Perú, Chile, Argentina y Estados Unidos.",
+        "Regional reach: his audience is spread across Mexico, Colombia, Peru, Chile, Argentina and the United States.",
+      ),
+      l(
+        "Público masculino y futbolero: el 84% de sus seguidores de Instagram son hombres.",
+        "A male football audience: 84% of his Instagram followers are men.",
+      ),
+      l(
+        "Comunidad que participa: 380K me gusta y 24K comentarios en TikTok en 28 días.",
+        "An engaged community: 380K likes and 24K comments on TikTok in 28 days.",
+      ),
+    ],
+    skills: [],
+  },
+  // PENDIENTE (interno, no se publica): video destacado. Mostrar solo el país y la ciudad
+  // principales.
+  // No mostrar fotos ni nombres de sus hijos.
+  {
+    slug: "agos-pieroni",
+    section: "lifestyle",
+    alsoIn: ["beauty"],
+    photo: agosImg,
+    photoAlt: l("Agos Pieroni, creadora de contenido", "Agos Pieroni, content creator"),
+    name: "Agos Pieroni",
+    handle: "@agospieroniok",
+    location: l("Mar del Plata, Argentina", "Mar del Plata, Argentina"),
+    reportedDec2026: true,
+    hideEmptyVideos: true,
+    categories: [
+      l("Lifestyle", "Lifestyle"),
+      l("Maternidad", "Motherhood"),
+      l("Moda", "Fashion"),
+      l("Belleza", "Beauty"),
+      l("UGC", "UGC"),
+    ],
+    intro: l(
+      "Maternidad, humor y planes en Mar del Plata, contados en primera persona.",
+      "Motherhood, humor and things to do in Mar del Plata, told first-hand.",
+    ),
+    bio: [
+      l(
+        "Agos Pieroni es creadora de contenido y UGC de Mar del Plata. En Instagram comparte lifestyle, maternidad, moda y belleza, con humor cotidiano y recomendaciones de lugares de la ciudad y la costa.",
+        "Agos Pieroni is a content and UGC creator from Mar del Plata, Argentina. On Instagram she shares lifestyle, motherhood, fashion and beauty, with everyday humor and recommendations for places in the city and along the coast.",
+      ),
+    ],
+    socials: [{ platform: "Instagram", url: "https://www.instagram.com/agospieroniok/" }],
+    // Instagram only. Followers: 17.5K (the Edits export said 17K; the higher figure is used).
+    keyStats: { followers: 17500, monthlyViews: 252000 },
+    highlights: [
+      {
+        value: 252000,
+        format: "compact",
+        label: l("visualizaciones en Instagram · 30 días", "Instagram views · 30 days"),
+      },
+      {
+        value: 235000,
+        format: "compact",
+        label: l("reproducciones de reels · 30 días", "reel plays · 30 days"),
+      },
+      {
+        value: 1800,
+        format: "compact",
+        label: l("veces compartido · 30 días", "shares · 30 days"),
+      },
+      { value: 65, format: "percent", label: l("audiencia femenina", "female audience") },
+    ],
+    groups: [
+      {
+        title: l("Instagram", "Instagram"),
+        period: l("27 nov – 27 dic 2026 · 30 días", "Nov 27 – Dec 27, 2026 · 30 days"),
+        metrics: [
+          { value: 17500, format: "compact", label: l("Seguidores", "Followers") },
+          { value: 252000, format: "compact", label: l("Visualizaciones", "Views") },
+          {
+            value: 235000,
+            format: "compact",
+            label: l("Reproducciones de reels", "Reel plays"),
+          },
+          { value: 5900, format: "compact", label: l("Me gusta", "Likes") },
+          { value: 657, label: l("Comentarios", "Comments") },
+          { value: 1800, format: "compact", label: l("Veces compartido", "Shares") },
+          { value: 452, label: l("Reposts", "Reposts") },
+          { value: 559, label: l("Veces guardado", "Saves") },
+          { value: 31, label: l("Reels publicados", "Reels posted") },
+        ],
+      },
+    ],
+    audienceDecimals: 1,
+    audienceNote: l(
+      "Datos de seguidores de Instagram, 27 nov – 27 dic 2026.",
+      "Instagram follower data, Nov 27 – Dec 27, 2026.",
+    ),
+    age: {
+      title: l("Rango etario", "Age range"),
+      highlight: l(
+        "El 60% de su audiencia tiene entre 25 y 44 años.",
+        "60% of her audience is aged 25 to 44.",
+      ),
+      items: [
+        { label: l("13–17 años", "13–17"), value: 0.2 },
+        { label: l("18–24 años", "18–24"), value: 8 },
+        { label: l("25–34 años", "25–34"), value: 25.5 },
+        { label: l("35–44 años", "35–44"), value: 34.4 },
+        { label: l("45–54 años", "45–54"), value: 23.7 },
+        { label: l("55–64 años", "55–64"), value: 6.2 },
+        { label: l("65 años o más", "65+"), value: 2.1 },
+      ],
+    },
+    gender: {
+      items: [
+        { label: l("Mujeres", "Women"), value: 65 },
+        { label: l("Hombres", "Men"), value: 35 },
+      ],
+    },
+    countries: [{ flag: "🇦🇷", label: l("Argentina", "Argentina"), value: 42.2 }],
+    geo: {
+      title: l("Su ciudad", "Her city"),
+      text: l(
+        "Mar del Plata es la ciudad con más seguidores: el 12,5% de su comunidad en Instagram.",
+        "Mar del Plata is her top city: 12.5% of her Instagram community.",
+      ),
+    },
+    pillars: [
+      { title: l("Maternidad", "Motherhood") },
+      { title: l("Moda y belleza", "Fashion and beauty") },
+      { title: l("Lugares de Mar del Plata", "Places in Mar del Plata") },
+      { title: l("UGC y sorteos con marcas", "UGC and brand giveaways") },
+    ],
+    whyWork: [
+      l(
+        "Comunidad activa: publicó 31 reels en un mes y sumó 252K visualizaciones.",
+        "An active community: she posted 31 reels in a month and reached 252K views.",
+      ),
+      l(
+        "Contenido que se comparte: 1,8K veces compartido y 559 guardados en 30 días.",
+        "Content people share: 1.8K shares and 559 saves in 30 days.",
+      ),
+      l(
+        "Público adulto y femenino: el 65% de sus seguidores son mujeres y el 60% tiene entre 25 y 44 años.",
+        "An adult, female audience: 65% of her followers are women and 60% are aged 25 to 44.",
+      ),
+    ],
+    skills: [],
+  },
 ];
 
 const TALENT_SECTIONS: { id: TalentSection; label: L }[] = [
   { id: "humor", label: l("Humor", "Comedy") },
   { id: "entertainment", label: l("Entretenimiento", "Entertainment") },
   { id: "beauty", label: l("Beauty y moda", "Beauty & fashion") },
+  { id: "lifestyle", label: l("Lifestyle", "Lifestyle") },
   { id: "sports", label: l("Deporte", "Sports") },
   { id: "music", label: l("Música", "Music") },
   { id: "food", label: l("Gastronomía", "Food") },

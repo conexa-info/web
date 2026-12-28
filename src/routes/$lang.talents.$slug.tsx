@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound, redirect } from "@tanstack/react-router";
 import {
   ArrowLeft,
+  AtSign,
   Facebook,
   Instagram,
   MessageCircle,
@@ -170,6 +171,8 @@ function Profile() {
                       <Youtube className="h-4 w-4" />
                     ) : s.platform === "Kick" ? (
                       <Radio className="h-4 w-4" />
+                    ) : s.platform === "X" ? (
+                      <AtSign className="h-4 w-4" />
                     ) : (
                       <Music2 className="h-4 w-4" />
                     )}{" "}
